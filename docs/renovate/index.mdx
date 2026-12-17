@@ -1,0 +1,77 @@
+---
+title: Dependency updates with Renovate
+sidebar_position: 1
+description: Understand what Renovate does for a repository, when it runs, and what it opens.
+slug: /renovate
+---
+
+👤 Responsible: Project Leader and Dev & Com
+
+BWV Workflows can run [Renovate](https://docs.renovatebot.com/) on your repository. Renovate opens pull requests that update dependencies and fix known vulnerabilities. It works through the BWV Workflows App, so it needs no GitHub Actions minutes and no separate bot account.
+
+:::info Ask before you rely on it
+The BWV Workflows maintainers turn Renovate on for your organization. Until they do, a Renovate config file does nothing. Ask them whether Renovate is on and whether your repository needs a topic.
+:::
+
+## Workflow summary
+
+1. **Project Leader:** [Turn Renovate on](./enable.mdx) by merging a short `renovate.json` to the default branch.
+2. Renovate runs at night, while BWV Workflows is stopped. See [When Renovate runs](#when-renovate-runs).
+3. Renovate opens pull requests and keeps one **Dependency Dashboard** issue up to date. See [What Renovate opens](#what-renovate-opens).
+4. **Dev & Com:** [Review and merge](./review.mdx) the pull requests. Nothing merges by itself.
+5. **Dev & Com:** Need a change before tonight? [Run Renovate now](./run-now.mdx) from the Dashboard or with `/bwv renovate`.
+
+[Configure Renovate](./configure.mdx) covers the shared defaults, `schedule`, and Dashboard approval of major updates.
+
+## When Renovate runs
+
+Renovate runs only while BWV Workflows is stopped for the night, never beside other BWV Workflows jobs. It also runs on weekend nights.
+
+With the current schedule, in `Asia/Ho_Chi_Minh` time (UTC+7):
+
+| Night            | Renovate may be running                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Monday to Friday | From about 22:30, or up to about 00:30 when BWV Workflows jobs are still finishing, for at most six hours. Monday to Thursday it always ends by 05:00. |
+| Saturday, Sunday | From 23:00 to 05:00 the next morning.                                                                                                                  |
+
+The BWV Workflows maintainers can change these times. Keep in mind:
+
+- Renovate processes one repository at a time, with a token limited to that repository.
+- Each night has a limit on how many repositories run. The repositories processed least recently go first. When many repositories use Renovate, yours may wait a night or more.
+- During the day, Renovate runs only when someone asks for it, for at most 20 minutes. See [Run Renovate now](./run-now.mdx).
+
+## What Renovate opens
+
+Every Renovate pull request has the `dependencies` label.
+
+| Pull request            | What it contains                                                                                                                                              | Labels                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Vulnerability fix       | The update that fixes a known vulnerability. Renovate finds these in the public [OSV](https://osv.dev/) vulnerability database, refreshed every night.        | `dependencies`, `security` |
+| Grouped minor and patch | All minor and patch updates of one dependency type in one pull request. See the table below.                                                                  | `dependencies`             |
+| Major update            | One pull request for each package. Major updates are never grouped with minor and patch updates.                                                              | `dependencies`             |
+| Other updates           | Updates outside the groups below, such as other dependency types or package managers, follow Renovate's own rules: usually one pull request for each package. | `dependencies`             |
+
+The shared defaults group minor and patch updates like this:
+
+| Group                                     | npm (`package.json`) | Composer (`composer.json`) |
+| ----------------------------------------- | -------------------- | -------------------------- |
+| `dependencies minor and patch updates`    | `dependencies`       | `require`                  |
+| `devDependencies minor and patch updates` | `devDependencies`    | `require-dev`              |
+
+Packages that one project releases together, such as the packages of a framework's monorepo, keep Renovate's own monorepo group instead.
+
+Renovate also keeps one issue named **Dependency Dashboard**. It lists pending updates, open Renovate pull requests, the detected dependencies, and the unresolved vulnerabilities with their fix status. Some lines have checkboxes. See [Review Renovate pull requests](./review.mdx#1-read-the-dependency-dashboard).
+
+## What Renovate never does
+
+- **Merge.** A person merges every Renovate pull request. Automerge is always off.
+- **Run package scripts.** Renovate updates lock files without running install scripts.
+- **Update GitHub Actions workflow files.** The App cannot change files under `.github/workflows/`.
+- **Read GitHub's Dependabot alerts.** Vulnerability fixes come from the OSV database instead.
+
+## Limits
+
+- Renovate runs only at night and in a daytime run of at most 20 minutes. A large repository with many updates may need several runs.
+- On GitHub Free, private repositories have no branch protection or rulesets. Nothing on GitHub stops an unreviewed merge, so make review a team rule. See [Review Renovate pull requests](./review.mdx).
+- The shared defaults include no credentials for private package registries. Ask the BWV Workflows maintainers before you rely on a private registry.
+- If a night has no vulnerability data, the Dashboard says Renovate was unable to fetch CVE information. Renovate may then close open vulnerability-fix pull requests. A later night with data opens them again.

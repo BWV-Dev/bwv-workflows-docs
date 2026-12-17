@@ -1,0 +1,69 @@
+---
+title: Review Renovate pull requests
+sidebar_position: 5
+description: Read the Dependency Dashboard, review vulnerability fixes first, and understand how Renovate affects your workflows.
+slug: /renovate/review
+---
+
+👤 Responsible: Project Leader and Dev & Com
+
+Renovate never merges by itself. Your team reviews and merges every Renovate pull request like any other change.
+
+## Step-by-step
+
+### 1. Read the Dependency Dashboard
+
+👤 Responsible: Dev & Com
+
+Open the issue named **Dependency Dashboard**. Renovate rewrites it at the end of every run. It lists:
+
+- updates waiting for approval, for their `schedule`, or for a pull request limit;
+- open Renovate pull requests;
+- the dependencies Renovate detected;
+- unresolved vulnerabilities and whether a fix exists.
+
+Tick a checkbox to approve, rebase, or retry. Each tick also asks for a daytime run. See [Run Renovate now](./run-now.mdx).
+
+### 2. Review vulnerability fixes first
+
+👤 Responsible: Dev & Com
+
+Filter the pull requests by the `security` label. Review and merge these before other updates. Each one fixes a known vulnerability in a version you use.
+
+### 3. Review each pull request
+
+👤 Responsible: Dev & Com
+
+1. Read the pull request body. It names each package, the old and new versions, and the release notes.
+2. Open the linked changelog when the notes look short. Renovate cuts long release notes to fit GitHub's size limit for a pull request body.
+3. Wait for your CI to pass. Run the application when a major update changes behaviour.
+4. Merge the pull request, or close it to skip that update. Renovate does not reopen a closed update for the same version.
+
+Renovate updates its open pull requests on later runs, for example after a conflict. A conflict therefore resolves on the next run, not at once.
+
+### 4. Review changes to the Renovate config file
+
+👤 Responsible: Project Leader
+
+Treat a change to `renovate.json` like a code change. Anyone who can push to the default branch can change what Renovate does there, including options that let changes skip review.
+
+## Effects on your workflows
+
+Renovate's pull requests and pushes are ordinary GitHub events:
+
+- **BWV workflows.** A workflow in `.bwv/workflows.yml` whose `on.pull_request` or `on.push` trigger matches starts for each Renovate pull request and each rebase, with its usual Claude usage. To keep Renovate out, list the branches you want in `head` for pull request triggers, and keep `renovate/*` out of `branches` for push triggers. See [Triggers](../configuring/triggers.mdx).
+- **Delayed start.** Nightly Renovate runs while BWV Workflows is stopped. The events reach BWV Workflows when it starts again, so those workflows can start the next morning.
+- **Your CI.** Other CI that runs on pull requests also runs for Renovate's pull requests.
+
+## Recommended team setup
+
+BWV Workflows does not set these up for you:
+
+- **CI on pull requests.** Build and run unit tests on every pull request, so a Renovate update that breaks the build is visible before review.
+- **Notify on `security`.** Send a message to your team chat when a pull request gets the `security` label. For example, the GitHub app for Slack can subscribe to pull requests with a label filter: `/github subscribe acme/web-app pulls +label:"security"`.
+- **A review rule for vulnerability fixes.** Agree who reviews `security` pull requests and how fast, before Renovate opens the first one.
+- **A review rule for every merge.** On GitHub Free, private repositories have no branch protection or rulesets, so GitHub does not require a review. Renovate does not automerge, but a person with write access can merge without one.
+
+## Base branches and merge flow
+
+Guidance on which base branch Renovate should target, such as a development or maintenance branch, and how its pull requests should flow through your branches, will be added later. Until then, Renovate targets the default branch.

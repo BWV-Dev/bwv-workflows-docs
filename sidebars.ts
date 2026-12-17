@@ -66,6 +66,18 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Guides — Dependency updates",
+      collapsed: true,
+      link: { type: "doc", id: "renovate/index" },
+      items: [
+        "renovate/enable",
+        "renovate/configure",
+        "renovate/run-now",
+        "renovate/review",
+      ],
+    },
+    {
+      type: "category",
       label: "Reference",
       collapsed: false,
       items: [
