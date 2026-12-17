@@ -73,7 +73,14 @@ Renovate runs only in the windows listed in [When Renovate runs](./index.mdx#whe
 }
 ```
 
-A daytime run follows the same `schedule`. Outside it, Renovate opens no new update pull requests, so a night-only `schedule` limits what [Run Renovate now](./run-now.mdx) can do. Vulnerability fixes ignore `schedule` by Renovate's own default.
+A daytime run follows the same `schedule` for updates nobody asked for. Outside the `schedule`:
+
+- An item ticked on the Dependency Dashboard, such as an approval, a rebase, or a retry, is done in that run anyway.
+- Existing Renovate pull requests and branches are still updated.
+- Vulnerability fixes ignore `schedule` by Renovate's own default.
+- `/bwv renovate` without a tick opens no new update pull requests. It only updates existing pull requests and branches, and opens vulnerability fixes.
+
+See [Run Renovate now](./run-now.mdx).
 
 ## Keep the time zone
 
@@ -97,7 +104,7 @@ Use `baseBranchPatterns` when Renovate should open its pull requests against a b
 
 ```json title="renovate.json"
 {
-  "baseBranchPatterns": ["develop"]
+  "baseBranchPatterns": ["release"]
 }
 ```
 
@@ -122,4 +129,4 @@ Then:
 - A major update opens no pull request. It waits under **Pending Approval** on the Dependency Dashboard, with a checkbox.
 - Each major update is approved on its own, because the minor and patch groups never include majors.
 - Vulnerability fixes are never held. A fix that is a major version still opens its pull request directly.
-- Ticking the box asks for the pull request on the next run. The tick also asks for a daytime run, so the pull request usually opens within minutes when BWV Workflows is idle. See [Run Renovate now](./run-now.mdx).
+- Ticking the box also asks for a daytime run, and Renovate opens the pull request in that run. This usually takes a few minutes when BWV Workflows is idle. If the daytime run waits longer than 3 hours or fails, the nightly run opens it. See [Run Renovate now](./run-now.mdx).

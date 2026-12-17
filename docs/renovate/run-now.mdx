@@ -21,8 +21,8 @@ Anyone with write access to the repository. The repository must meet the same co
 
 Use either way:
 
-- **Tick a checkbox on the Dependency Dashboard.** Any Renovate checkbox counts: approve a pending update, rebase or retry a pull request, or one of the "all" boxes. The tick keeps its usual meaning, and the daytime run applies it.
-- **Comment `/bwv renovate`** as a new line in any issue or pull request of the repository. Use it when the Dashboard has no checkbox to tick. BWV Workflows adds a 👍 reaction to an accepted command.
+- **Tick a checkbox on the Dependency Dashboard.** Any Renovate checkbox counts: approve a pending update, rebase or retry a pull request, or one of the "all" boxes. The tick keeps its usual meaning, and the daytime run applies it, even outside the repository's `schedule`. For example, ticking a major update under **Pending Approval** opens its pull request in that daytime run, usually within a few minutes when BWV Workflows is idle. If the daytime run waits longer than 3 hours or fails, the nightly run opens it.
+- **Comment `/bwv renovate`** as a new line in any issue or pull request of the repository. Use it when the Dashboard has no checkbox to tick. BWV Workflows adds a 👍 reaction to an accepted command. Outside the repository's `schedule`, this run opens no new update pull requests. It only updates existing pull requests and branches, and opens vulnerability fixes. See [Fit `schedule` to the run windows](./configure.mdx#fit-schedule-to-the-run-windows).
 
 BWV Workflows ignores:
 

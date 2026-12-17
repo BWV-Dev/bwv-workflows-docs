@@ -60,7 +60,7 @@ Renovate's pull requests and pushes are ordinary GitHub events:
 BWV Workflows does not set these up for you:
 
 - **CI on pull requests.** Build and run unit tests on every pull request, so a Renovate update that breaks the build is visible before review.
-- **Notify on `security`.** Send a message to your team chat when a pull request gets the `security` label. For example, the GitHub app for Slack can subscribe to pull requests with a label filter: `/github subscribe acme/web-app pulls +label:"security"`.
+- **Notify on `security`.** Send a message to your team chat when a pull request gets the `security` label. For example, in a Slack channel for this purpose, subscribe with a label filter in the GitHub app for Slack: `/github subscribe acme/web-app +label:"security"`. The filter applies to the channel's whole subscription to that repository.
 - **A review rule for vulnerability fixes.** Agree who reviews `security` pull requests and how fast, before Renovate opens the first one.
 - **A review rule for every merge.** On GitHub Free, private repositories have no branch protection or rulesets, so GitHub does not require a review. Renovate does not automerge, but a person with write access can merge without one.
 
