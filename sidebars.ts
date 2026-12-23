@@ -74,6 +74,7 @@ const sidebars: SidebarsConfig = {
         "renovate/configure",
         "renovate/run-now",
         "renovate/review",
+        "renovate/maintenance-branch",
       ],
     },
     {
