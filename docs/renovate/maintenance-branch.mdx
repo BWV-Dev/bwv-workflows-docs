@@ -7,7 +7,7 @@ slug: /renovate/maintenance-branch
 
 👤 Responsible: Dev Leader and Dev
 
-This is an optional, extended flow. By default, Renovate opens its pull requests against the default branch, and most repositories need nothing more. Use this flow when your team wants to collect and test dependency updates on a separate branch before they reach `develop`.
+This is an optional, extended flow. In the standard setup, Renovate opens its pull requests directly against `develop`, and most repositories need nothing more. See [Turn Renovate on](./enable.mdx#2-add-the-config-file). Use this flow when your team wants to collect and test dependency updates on a separate branch before they reach `develop`.
 
 This page uses `develop` for the development branch and `maintenance` for the branch that collects updates. Replace them with your own branch names.
 
@@ -29,7 +29,7 @@ This page uses `develop` for the development branch and `maintenance` for the br
 👤 Responsible: Dev Leader
 
 1. Create `maintenance` from the latest `develop` and push it.
-2. Add `baseBranchPatterns` to the Renovate config file on the **default branch**:
+2. Set `baseBranchPatterns` to `maintenance` in the Renovate config file on the **default branch**:
 
    ```json title="renovate.json"
    {
@@ -87,4 +87,4 @@ After you merge `develop` into `maintenance`, open Renovate pull requests can sh
 👤 Responsible: Dev Leader
 
 1. Merge `maintenance` into `develop` one last time.
-2. Remove `baseBranchPatterns` from the config file on the default branch. Renovate targets the default branch from its next run.
+2. Set `baseBranchPatterns` back to `develop` in the config file on the default branch. If `develop` is the default branch, remove the option instead. Renovate uses `develop` from its next run.

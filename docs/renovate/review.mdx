@@ -66,6 +66,6 @@ BWV Workflows does not set these up for you:
 
 ## Base branches and merge flow
 
-By default, Renovate targets the default branch, and its pull requests follow your normal review and merge flow.
+Renovate opens its pull requests against the branch in `baseBranchPatterns`, usually `develop`, or against the default branch when that option is not set. They follow your normal review and merge flow. A fix merged into `develop` reaches `main` only with your next release, so plan the release of `security` fixes too.
 
 As an optional extension, a team can collect updates on a `maintenance` branch and merge them into `develop` periodically. See [Use a maintenance branch](./maintenance-branch.mdx).

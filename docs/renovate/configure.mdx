@@ -98,13 +98,13 @@ Use `minimumReleaseAge` to skip releases that are too new:
 
 Renovate waits until a release is at least that old before it opens the pull request. Because Renovate runs at night, the pull request opens on the first run after that age. Vulnerability fixes are not delayed by Renovate's own default.
 
-## Target another base branch
+## Choose the target branch
 
-Use `baseBranchPatterns` when Renovate should open its pull requests against a branch other than the default branch:
+Use `baseBranchPatterns` when your team develops on a branch other than the default branch. Renovate scans that branch and opens its pull requests against it:
 
 ```json title="renovate.json"
 {
-  "baseBranchPatterns": ["release"]
+  "baseBranchPatterns": ["develop"]
 }
 ```
 
