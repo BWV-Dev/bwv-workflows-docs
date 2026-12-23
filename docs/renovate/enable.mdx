@@ -5,7 +5,7 @@ description: Add a Renovate config file so the nightly run picks up a repository
 slug: /renovate/enable
 ---
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 A repository opts in with one file on its default branch. No change by the BWV Workflows maintainers is needed for each repository.
 
@@ -27,13 +27,13 @@ Renovate accepts these config file names. The first one found is used:
 
 ### 1. Check your BWV workflows
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 Renovate's pull requests and pushes are ordinary GitHub events. A workflow in `.bwv/workflows.yml` whose trigger matches them starts for every Renovate pull request and rebase. Check your `on.pull_request` and `on.push` triggers first. See [Effects on your workflows](./review.mdx#effects-on-your-workflows).
 
 ### 2. Add the config file
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 Add `renovate.json` to the default branch through a pull request, like any other change:
 
@@ -50,19 +50,19 @@ Put repository-specific rules in the same file, such as ignored packages or extr
 
 ### 3. Wait for the first run
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 The first night that processes your repository creates the **Dependency Dashboard** issue and opens the first pull requests. The nightly limit may delay the first run by a night or more. To start sooner, comment `/bwv renovate` in any issue or pull request of the repository. See [Run Renovate now](./run-now.mdx).
 
 ### 4. Review the Dashboard
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 Open the **Dependency Dashboard** issue. Check that it lists the package managers and dependencies you expect, then follow [Review Renovate pull requests](./review.mdx).
 
 ## Turn Renovate off
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 Delete the Renovate config file from the default branch. Both the nightly run and daytime requests require it, so Renovate stops at its next run.
 

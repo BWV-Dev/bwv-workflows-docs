@@ -5,7 +5,7 @@ description: Read the Dependency Dashboard, review vulnerability fixes first, an
 slug: /renovate/review
 ---
 
-👤 Responsible: Project Leader and Dev & Com
+👤 Responsible: Dev Leader and Dev
 
 Renovate never merges by itself. Your team reviews and merges every Renovate pull request like any other change.
 
@@ -13,7 +13,7 @@ Renovate never merges by itself. Your team reviews and merges every Renovate pul
 
 ### 1. Read the Dependency Dashboard
 
-👤 Responsible: Dev & Com
+👤 Responsible: Dev
 
 Open the issue named **Dependency Dashboard**. Renovate rewrites it at the end of every run. It lists:
 
@@ -26,13 +26,13 @@ Tick a checkbox to approve, rebase, or retry. Each tick also asks for a daytime 
 
 ### 2. Review vulnerability fixes first
 
-👤 Responsible: Dev & Com
+👤 Responsible: Dev
 
 Filter the pull requests by the `security` label. Review and merge these before other updates. Each one fixes a known vulnerability in a version you use.
 
 ### 3. Review each pull request
 
-👤 Responsible: Dev & Com
+👤 Responsible: Dev
 
 1. Read the pull request body. It names each package, the old and new versions, and the release notes.
 2. Open the linked changelog when the notes look short. Renovate cuts long release notes to fit GitHub's size limit for a pull request body.
@@ -43,7 +43,7 @@ Renovate updates its open pull requests on later runs, for example after a confl
 
 ### 4. Review changes to the Renovate config file
 
-👤 Responsible: Project Leader
+👤 Responsible: Dev Leader
 
 Treat a change to `renovate.json` like a code change. Anyone who can push to the default branch can change what Renovate does there, including options that let changes skip review.
 
