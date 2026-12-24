@@ -602,6 +602,11 @@
                           "description": "Lets a pull request description pin an older commit of `ref` with a `<label>: <full sha>` line.",
                           "type": "string",
                           "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+                        },
+                        "changesFromPullRequest": {
+                          "description": "Lets a pull request description name pull requests and commits of the context repository with a `<label>: #12, <sha>` line; their before and after files are written to `<path>.changes/`.",
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
                         }
                       },
                       "required": [
@@ -794,6 +799,10 @@
                   "requireOutputs"
                 ],
                 "additionalProperties": false
+              },
+              "reviewHistory": {
+                "description": "Writes the previous review report and its review threads to `<dir>/manifest.json` before the first step; requires `onSuccess.review`.",
+                "type": "string"
               }
             },
             "required": [
