@@ -42,6 +42,7 @@ const sidebars: SidebarsConfig = {
             "recipes/testcase-batch",
             "recipes/common-command-fanout",
             "recipes/security-review",
+            "recipes/code-review",
           ],
         },
         "configuring/translating-after-merge",
@@ -62,6 +63,7 @@ const sidebars: SidebarsConfig = {
         "pull-requests/recreate",
         "pull-requests/merge-skipped",
         "pull-requests/waiting",
+        "pull-requests/code-review",
       ],
     },
     {

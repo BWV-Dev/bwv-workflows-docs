@@ -7,7 +7,7 @@ slug: /configuring/second-repository
 
 👤 Responsible: Project Leader
 
-Use `context` when a workflow in `acme/web-app` must read files pinned from another repository. BWV Workflows fetches the exact pinned commit through the GitHub App and unpacks it into the run's working directory.
+Use `context` when a workflow in `acme/web-app` must read files from another repository, such as design documents. BWV Workflows fetches one commit of that repository through the GitHub App and unpacks it into the run's working directory. Steps can read the files but never publish them.
 
 ## Workflow Summary
 
@@ -22,14 +22,14 @@ Use `context` when a workflow in `acme/web-app` must read files pinned from anot
 
 👤 Responsible: Project Leader
 
-Ask the BWV Workflows maintainers to confirm that the second repository is visible to the same GitHub App installation as `acme/web-app`. The App must be installed for both repositories in that installation. BWV Workflows does not try another installation when the repository is not visible.
-
-Include both fake-style names in the request format:
+Ask the BWV Workflows maintainers to confirm that the App can read the second repository. Include both names in the request:
 
 ```text
 Target repository: acme/web-app
 Context repository: acme/spec-library
 ```
+
+Say so when the two repositories belong to different organizations. The maintainers must allow that repository first, and only a `path` entry can read it.
 
 Wait for confirmation before merging the workflow configuration.
 
@@ -37,7 +37,18 @@ Wait for confirmation before merging the workflow configuration.
 
 👤 Responsible: Project Leader
 
-Add a `context` entry to the workflow. The `submodule` value is the repository-relative gitlink path whose pinned commit is in the pull request tree. The `repo` value names the repository that BWV Workflows is allowed to fetch.
+Choose how the run picks the commit to read:
+
+| Kind                              | Commit that is read                                      | Choose it when                                                     |
+| --------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`path` and `ref`](#path-and-ref) | The latest commit of a branch or tag when the run starts | You want the simplest setup, without a submodule. Start with this. |
+| [`submodule`](#submodule)         | The commit recorded in the pull request                  | Every pull request must record the exact version it was built for. |
+
+List each directory the step actually reads in `require`. Every listed path must contain a regular file after unpacking, or the run fails before the step starts.
+
+#### Path and ref
+
+`path` is the directory to unpack into. It must not exist in your repository. `ref` is a branch, a tag, or a full commit SHA of the second repository:
 
 ```yaml title=".bwv/workflows.yml"
 version: 1
@@ -47,40 +58,60 @@ workflows:
       pull_request:
         types: [opened, synchronize, reopened]
         base: [main]
-        paths: ["src/**", "specs"]
+        paths: ["src/**"]
     context:
-      - submodule: specs
+      - path: .specs
         repo: acme/spec-library
+        ref: main
         require: [published]
+        pinFromPullRequest: Spec-Ref
     steps:
       - name: Review the implementation
         claude:
           prompt: |
-            Compare the pull request with the files below specs/published.
+            Compare the pull request with the files below .specs/published.
+            They were read at commit ${{ context['.specs'].sha }}.
             Report contradictions without editing the repository.
           allowedTools: [Read, "Bash(git diff:*)"]
 ```
 
-List each directory the step actually reads in `require`. Every listed path must contain a regular file after unpacking, or the run fails before the step starts.
+A branch can move after the author wrote the code. Show `${{ context['.specs'].sha }}` in the result so that readers know which version was used.
+
+`pinFromPullRequest` is optional. It lets an author read an older commit by adding one line with your label to the pull request description:
+
+```text
+Spec-Ref: 3f1c0a9e5b7d2c4e6f8a0b1c2d3e4f5a6b7c8d9e
+```
+
+The value must be a full 40-character commit SHA in the history of `ref`. Any other value stops the run.
+
+#### Submodule
+
+`submodule` is the path of a Git submodule in your repository. The run reads the commit that the pull request records there:
+
+```yaml
+context:
+  - submodule: specs
+    repo: acme/spec-library
+    require: [published]
+```
+
+:::important No submodule cloning
+BWV Workflows does not run `git submodule`, initialize submodules, or read `.gitmodules`. It reads the recorded commit, fetches that exact archive with the App, and unpacks it at `submodule`.
+:::
 
 ### 3. Keep the repository name trusted
 
 👤 Responsible: Project Leader
 
-Merge the `context.repo` configuration into the base branch before testing it. The base commit names the second repository. A pull request head can update the gitlink to another commit in that repository, but it cannot select a different repository.
-
-There is no floating `ref` field. The gitlink records the exact commit reviewed by the workflow, so the pull request shows the pin change.
-
-:::important No submodule cloning
-BWV Workflows does not run `git submodule`, initialize submodules, or read `.gitmodules`. It reads the gitlink commit, fetches that exact archive with the App, and unpacks it at `submodule`.
-:::
+Merge the `context` configuration into the base branch before testing it. BWV Workflows reads `repo`, `ref`, and `path` from there. A pull request can select another commit of the same repository, with the pin line or the submodule, but it cannot select a different repository.
 
 ### 4. Use the unpacked files
 
 👤 Responsible: Project Leader
 
-Read the second repository below the configured `submodule` path. In the example, the step reads `specs/published`.
+Read the second repository below the configured `path` or `submodule`. In the first example, the step reads `.specs/published`.
 
-Treat the unpacked context as input. Git ignores files placed below the gitlink, so changes there are not included in an output pull request. Write generated results elsewhere in `acme/web-app` when the workflow must publish them.
+Treat the unpacked files as input. They are never included in an output pull request. Write generated results elsewhere in `acme/web-app` when the workflow must publish them.
 
-If fetching fails, confirm the repository name, the pinned commit, and visibility to the same App installation. Ask the BWV Workflows maintainers to check installation access; do not add credentials or submodule commands to the workflow.
+If fetching fails, confirm the repository name, the `ref` or the recorded commit, and the `require` paths. Then ask the BWV Workflows maintainers to check access; do not add credentials or submodule commands to the workflow.

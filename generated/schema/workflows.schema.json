@@ -542,35 +542,77 @@
               },
               "context": {
                 "default": [],
-                "description": "Unpacks additional git-submodule repositories into the worktree.",
+                "description": "Unpacks additional repositories into the worktree, pinned by a git submodule or read at a configured ref.",
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "submodule": {
-                      "type": "string",
-                      "description": "Names the repository-relative git submodule path whose pinned commit supplies this context."
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "submodule": {
+                          "type": "string",
+                          "description": "Names the repository-relative git submodule path whose pinned commit supplies this context."
+                        },
+                        "repo": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$",
+                          "description": "Names the context repository as `owner/name`."
+                        },
+                        "require": {
+                          "default": [],
+                          "description": "Lists paths that must exist after the context repository is unpacked.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "submodule",
+                        "repo"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Adds a repository pinned by a git submodule as workflow context."
                     },
-                    "repo": {
-                      "type": "string",
-                      "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$",
-                      "description": "Names the context repository as `owner/name`."
-                    },
-                    "require": {
-                      "default": [],
-                      "description": "Lists paths that must exist after the context repository is unpacked.",
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                    {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "description": "Names the directory, absent from the repository, the context repository is unpacked into."
+                        },
+                        "repo": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$",
+                          "description": "Names the context repository as `owner/name`."
+                        },
+                        "ref": {
+                          "type": "string",
+                          "description": "Names the tag, branch or full commit sha of the context repository to read; resolved to one commit per run."
+                        },
+                        "require": {
+                          "default": [],
+                          "description": "Lists paths that must exist after the context repository is unpacked.",
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "pinFromPullRequest": {
+                          "description": "Lets a pull request description pin an older commit of `ref` with a `<label>: <full sha>` line.",
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "repo",
+                        "ref"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Adds a repository read at a configured ref as workflow context, without a submodule."
                     }
-                  },
-                  "required": [
-                    "submodule",
-                    "repo"
-                  ],
-                  "additionalProperties": false,
-                  "description": "Adds a repository pinned by a git submodule as workflow context."
+                  ]
                 }
               },
               "statusComment": {
@@ -692,6 +734,11 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "review": {
+                    "description": "Posts a review report whose findings a writer selects by checkbox and posts as one pull request review; one `${{ }}` expression giving `{ report, findings }`.",
+                    "type": "string",
+                    "pattern": "^\\s*\\$\\{\\{[\\s\\S]*\\}\\}\\s*$"
                   }
                 },
                 "additionalProperties": false

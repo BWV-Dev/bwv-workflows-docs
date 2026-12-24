@@ -1104,54 +1104,117 @@
                             ]
                           },
                           "context": {
-                            "description": "Unpacks additional git-submodule repositories into the worktree.",
+                            "description": "Unpacks additional repositories into the worktree, pinned by a git submodule or read at a configured ref.",
                             "default": [],
                             "anyOf": [
                               {
                                 "type": "array",
                                 "items": {
-                                  "description": "Adds a repository pinned by a git submodule as workflow context.",
                                   "anyOf": [
                                     {
-                                      "type": "object",
-                                      "properties": {
-                                        "submodule": {
-                                          "type": "string",
-                                          "description": "Names the repository-relative git submodule path whose pinned commit supplies this context."
-                                        },
-                                        "repo": {
-                                          "description": "Names the context repository as `owner/name`.",
-                                          "anyOf": [
-                                            {
+                                      "anyOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "submodule": {
                                               "type": "string",
-                                              "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$"
+                                              "description": "Names the repository-relative git submodule path whose pinned commit supplies this context."
                                             },
-                                            {
-                                              "$ref": "#/$defs/recipeInterpolation"
+                                            "repo": {
+                                              "description": "Names the context repository as `owner/name`.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$"
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/recipeInterpolation"
+                                                }
+                                              ]
+                                            },
+                                            "require": {
+                                              "description": "Lists paths that must exist after the context repository is unpacked.",
+                                              "default": [],
+                                              "anyOf": [
+                                                {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/recipePlaceholder"
+                                                }
+                                              ]
                                             }
-                                          ]
+                                          },
+                                          "required": [
+                                            "submodule",
+                                            "repo"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Adds a repository pinned by a git submodule as workflow context."
                                         },
-                                        "require": {
-                                          "description": "Lists paths that must exist after the context repository is unpacked.",
-                                          "default": [],
-                                          "anyOf": [
-                                            {
-                                              "type": "array",
-                                              "items": {
-                                                "type": "string"
-                                              }
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "path": {
+                                              "type": "string",
+                                              "description": "Names the directory, absent from the repository, the context repository is unpacked into."
                                             },
-                                            {
-                                              "$ref": "#/$defs/recipePlaceholder"
+                                            "repo": {
+                                              "description": "Names the context repository as `owner/name`.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "pattern": "^[A-Za-z0-9._-]+\\/[A-Za-z0-9._-]+$"
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/recipeInterpolation"
+                                                }
+                                              ]
+                                            },
+                                            "ref": {
+                                              "type": "string",
+                                              "description": "Names the tag, branch or full commit sha of the context repository to read; resolved to one commit per run."
+                                            },
+                                            "require": {
+                                              "description": "Lists paths that must exist after the context repository is unpacked.",
+                                              "default": [],
+                                              "anyOf": [
+                                                {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string"
+                                                  }
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/recipePlaceholder"
+                                                }
+                                              ]
+                                            },
+                                            "pinFromPullRequest": {
+                                              "description": "Lets a pull request description pin an older commit of `ref` with a `<label>: <full sha>` line.",
+                                              "anyOf": [
+                                                {
+                                                  "type": "string",
+                                                  "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$"
+                                                },
+                                                {
+                                                  "$ref": "#/$defs/recipeInterpolation"
+                                                }
+                                              ]
                                             }
-                                          ]
+                                          },
+                                          "required": [
+                                            "path",
+                                            "repo",
+                                            "ref"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Adds a repository read at a configured ref as workflow context, without a submodule."
                                         }
-                                      },
-                                      "required": [
-                                        "submodule",
-                                        "repo"
-                                      ],
-                                      "additionalProperties": false
+                                      ]
                                     },
                                     {
                                       "$ref": "#/$defs/recipePlaceholder"
@@ -1360,6 +1423,18 @@
                                       },
                                       {
                                         "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "review": {
+                                    "description": "Posts a review report whose findings a writer selects by checkbox and posts as one pull request review; one `${{ }}` expression giving `{ report, findings }`.",
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^\\s*\\$\\{\\{[\\s\\S]*\\}\\}\\s*$"
+                                      },
+                                      {
+                                        "$ref": "#/$defs/recipeInterpolation"
                                       }
                                     ]
                                   }

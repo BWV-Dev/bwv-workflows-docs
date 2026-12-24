@@ -1,0 +1,79 @@
+{
+  "path": "recipes/code-review/v1/review.yml",
+  "inputs": [
+    {
+      "name": "model",
+      "type": "string",
+      "required": false,
+      "default": "opus",
+      "description": "Claude model alias of the main review."
+    },
+    {
+      "name": "effort",
+      "type": "string",
+      "required": false,
+      "default": "high",
+      "description": "Claude reasoning effort of the coding-standard step and the main review.",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    {
+      "name": "standardModel",
+      "type": "string",
+      "required": false,
+      "default": "sonnet",
+      "description": "Claude model alias of the separate read-only coding-standard step."
+    },
+    {
+      "name": "docsPath",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "The `path` of the workflow's `context` entry that holds the design repository; empty means no design documents."
+    },
+    {
+      "name": "docsRoot",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "description": "Directory inside docsPath whose file names the document codes resolve against; empty means docsPath itself."
+    },
+    {
+      "name": "designMap",
+      "type": "string",
+      "required": false,
+      "default": ".bwv/design-map.json",
+      "description": "Repository-relative JSON file, read from the base branch, mapping path globs to document codes."
+    },
+    {
+      "name": "multiNode",
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "description": "Whether the application runs on several nodes behind a load balancer; false skips the multi-node dimension."
+    },
+    {
+      "name": "language",
+      "type": "string",
+      "required": false,
+      "default": "en",
+      "description": "BCP 47 language tag of the text the models write, including the posted comments."
+    },
+    {
+      "name": "toolkit",
+      "type": "toolkit",
+      "required": false,
+      "default": {
+        "runtime": {
+          "script": "recipes/code-review/v1/runtime/code-review.mjs"
+        }
+      },
+      "description": "Trusted deterministic preparation and report runtime."
+    }
+  ]
+}
