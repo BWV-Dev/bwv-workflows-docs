@@ -34,7 +34,7 @@ Set `id` on a step, then read its result as `${{ steps.<id>.output }}`:
 | `claude` with `forEach` and `fanout: process` | An array with one entry per item, in item order. See [Handle each item outcome](#4-handle-each-item-outcome). |
 | `shell`                                       | Trimmed stdout, up to 64 KiB per command.                                                                     |
 | `shell` with `forEach`                        | An array of stdout strings in item order.                                                                     |
-| `shell` with `outputJson: true`               | Stdout parsed as JSON, up to 1 MiB. Invalid or longer JSON fails the step.                                    |
+| `shell` with `outputJson: true`               | Stdout parsed as JSON, up to 1 MiB (64 KiB per item with `forEach`). Invalid or longer JSON fails the step.   |
 
 Use `outputJson: true` when another step needs fields or an array rather than
 plain text:

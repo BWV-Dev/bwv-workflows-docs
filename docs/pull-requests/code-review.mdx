@@ -106,7 +106,7 @@ When the Project Leader enabled follow-up reviews, the new report covers only wh
 
 Each proposed reply has its own checkbox, marked **(reply)** or **(reply and resolve)**. Tick the ones you agree with, then use the same post boxes as for findings. The bot never replies or resolves a thread by itself. It leaves a thread open when someone replied after the review ran.
 
-Findings that nobody posted are listed again with their checkboxes until they are fixed. Use the newest report.
+Findings without a thread are followed too, until they are fixed. A finding that nobody posted keeps its checkbox. A finding that was posted in the review text is listed under **Earlier findings without a thread**. Use the newest report.
 
 To review the whole pull request again and ignore the earlier reports, comment:
 
@@ -118,12 +118,13 @@ To review the whole pull request again and ignore the earlier reports, comment:
 
 The bot unticks the box and writes the reason below it. Your selection stays.
 
-| Message                                      | What to do                                                            |
-| -------------------------------------------- | --------------------------------------------------------------------- |
-| `No finding is selected.`                    | Tick at least one finding, then tick the box again.                   |
-| `Every remaining finding is selected`        | Nothing is left to post. Untick a finding or use another box.         |
-| `Tick one post box at a time.`               | Tick only one box.                                                    |
-| `The pull request is not open`               | Findings can be posted only on an open pull request.                  |
-| `Posting review findings needs write access` | Ask someone with write access to post them.                           |
-| `This report cannot be read back`            | A comment of the report was deleted or changed. Run the review again. |
-| `Posting failed`                             | Tick the box again. A finding is never posted twice.                  |
+| Message                                      | What to do                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `No finding is selected.`                    | Tick at least one finding, then tick the box again.                                                              |
+| `Every remaining finding is selected`        | Nothing is left to post. Untick a finding or use another box.                                                    |
+| `Tick one post box at a time.`               | Tick only one box.                                                                                               |
+| `The pull request is not open`               | Findings can be posted only on an open pull request.                                                             |
+| `Posting review findings needs write access` | Ask someone with write access to post them.                                                                      |
+| `This report cannot be read back`            | A comment of the report was deleted or changed. Run the review again.                                            |
+| `not replied: GitHub refused`                | The reply was not accepted, for example because the conversation is locked. Tick the reply and a post box again. |
+| `Posting failed`                             | Tick the box again. A finding is never posted twice.                                                             |
