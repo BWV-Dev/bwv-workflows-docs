@@ -85,6 +85,22 @@ Spec-Ref: 3f1c0a9e5b7d2c4e6f8a0b1c2d3e4f5a6b7c8d9e
 
 The value must be a full 40-character commit SHA in the history of `ref`. Any other value stops the run.
 
+`changesFromPullRequest` is also optional. It lets an author name the pull requests and commits of the second repository that a change is based on, with a label of your choice:
+
+```yaml
+context:
+  - path: .specs
+    repo: acme/spec-library
+    ref: main
+    changesFromPullRequest: Spec-Change
+```
+
+```text
+Spec-Change: #123, a1b2c3d
+```
+
+BWV Workflows writes each file before and after every named change below `.specs.changes`, and lists them in `${{ context['.specs'].changes.manifest }}`. A pull request must target `ref`, and a commit must be in its history. A wrong value does not stop the run; the manifest lists it under `problems` with the reason.
+
 #### Submodule
 
 `submodule` is the path of a Git submodule in your repository. The run reads the commit that the pull request records there:

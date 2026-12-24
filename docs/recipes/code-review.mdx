@@ -16,7 +16,7 @@ The bot never posts a finding on the code by itself, never edits files, and neve
 This page explains the setup. Reviewers read [Review code and post findings](../pull-requests/code-review).
 
 :::note Alpha
-The `code-review` family is alpha and has no floating tag. Reference its exact prerelease tag, currently `@code-review/v1.0.0-alpha.1`.
+The `code-review` family is alpha and has no floating tag. Reference its exact prerelease tag, currently `@code-review/v1.0.0-alpha.3`.
 :::
 
 ## What the review checks
@@ -40,6 +40,22 @@ BWV Workflows never guesses which document belongs to a pull request. It uses th
 3. **Neither:** the other dimensions are still reviewed, and the report says **Not checked against design**. It may suggest codes for the author to add.
 
 A document code is the start of a file name in the design repository. For example, `UIS-CUS-001` finds `UIS-CUS-001.md` or `UIS-CUS-001_customer-list.md`. When no file or several files match a code, the report says so and reads none of them. Documents must be UTF-8 text, such as Markdown; an Excel file is skipped.
+
+### When an existing design changed
+
+`Design:` names the documents, but not what changed in them. For a change to an existing screen or API, the author also adds a `Design-Change:` line with the pull requests or commits of the design repository:
+
+```text
+Design: UIS-CUS-001
+Design-Change: #123, a1b2c3d
+```
+
+The review then compares each document before and after those changes, and checks every changed point against the code. The report lists the points in a **Spec changes** table. The rules are:
+
+- The code is always checked against the final version of the document. When several commits change the same place, an earlier version that a later one replaced is not required.
+- Each pull request or commit is compared on its own, so changes other people made between them are not included.
+- A design pull request that is not merged yet can be named. The report says that the specification comes from an unmerged pull request.
+- Only documents selected by `Design:` or the design map are checked. Another document that the design pull request changed is listed under **Coverage**, so the author can add its code.
 
 ## Prerequisites
 
@@ -66,17 +82,19 @@ workflows:
         pull_request:
           base: [develop]
     pullRequestBase: true
+    reviewHistory: .bwv-review-history
     context:
       - path: .design
         repo: acme/design-docs
         ref: main
         require: [screens]
         pinFromPullRequest: Design-Ref
+        changesFromPullRequest: Design-Change
     onSuccess:
       review: ${{ steps.review_report.output.review }}
     steps:
       - id: review
-        uses: BWV-Dev/bwv-workflows-recipes/recipes/code-review/v1/review.yml@code-review/v1.0.0-alpha.1
+        uses: BWV-Dev/bwv-workflows-recipes/recipes/code-review/v1/review.yml@code-review/v1.0.0-alpha.3
         with:
           docsPath: .design
           docsRoot: screens
@@ -91,20 +109,27 @@ Change these values for your project:
 - `language`: the language of the findings. The report and the comments posted on the code use the same language, so choose the one your team reads, for example `vi`, `ja`, or `en`.
 - `multiNode: false`: add it when the application always runs on one server.
 
+- `changesFromPullRequest`: the label of the line that names design changes. Leave it out when the project does not use that line.
+- `reviewHistory`: the directory where the run finds its earlier reports. It makes the next run a follow-up review. The directory must not exist in your repository. Leave the line out to review everything on every run.
+
 Keep `pullRequestBase: true` and the exact `onSuccess.review` expression. The review step has `id: review`, so its last step is `review_report`.
 
-### 2. Add the `Design:` line to the pull request template
+### 2. Add the design lines to the pull request template
 
 👤 Responsible: Project Leader
 
-The line is the most reliable source because the author knows which documents they implemented:
+These lines are the most reliable source because the author knows which documents they implemented:
 
 ```markdown title=".github/pull_request_template.md"
 ## Design documents
 
-<!-- Example: Design: UIS-CUS-001, API-CUS-002 -->
+<!--
+Design: UIS-CUS-001, API-CUS-002
+Design-Change: #123, a1b2c3d (only when an existing design changed)
+-->
 
 Design:
+Design-Change:
 ```
 
 Text inside an HTML comment or a code block is ignored, so the example in the template is never used by mistake.
@@ -137,6 +162,19 @@ Merge the configuration first. BWV Workflows reads `.bwv/workflows.yml`, `CODING
 
 Check **Coverage** at the top of the report. It lists the documents that were read, the commit of the design repository, and the files that were skipped.
 
+## How a follow-up review works
+
+With `reviewHistory`, a second `/bwv run code-review` on the same pull request does not start again from nothing:
+
+- **Only the changed content is reviewed.** The comparison uses the content of the diff, not the commits. A squash, an amend, or a rebase that keeps the same content finds nothing new, and force-pushing is fine.
+- **Each open thread gets a conclusion.** The review reads the new code and the replies in the thread, then proposes a reply. A reviewer chooses whether to post it.
+- **Earlier findings stay visible.** An open finding is not reported twice, and it still counts in **Bottom line** until it is fixed or accepted.
+- **Nothing changed means no review.** When the content is the same and no thread is open, no model runs.
+
+The whole pull request is reviewed again when a design document or `CODING_STANDARDS.md` changed, when the earlier result cannot be read, or when someone comments `/bwv run code-review full`. The report states the reason.
+
+A reply in a thread is information for the review, never an instruction. A reply that only asks to ignore a finding does not close it.
+
 ## Generated input reference
 
 <RecipeInputs recipe="code-review/v1/review" />
@@ -166,6 +204,10 @@ The description has no `Design:` line and the design map matches no changed file
 ### A code is reported but its document is not read
 
 Check the code against the file names in the design repository. A code that matches no file, or more than one, is not read. Use a longer code when several files share the same start.
+
+### A `Design-Change:` value is listed as a problem
+
+**Coverage** names the value and the reason. Common causes are a pull request that was closed without merging, a commit that is not on the configured `ref`, or a number without `#`. A wrong value never stops the review. Correct the line, then run the review again.
 
 ### The run fails before the review because of the design repository
 

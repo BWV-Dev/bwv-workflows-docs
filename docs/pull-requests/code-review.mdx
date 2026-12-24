@@ -17,13 +17,21 @@ Use this guide when your project has the [code-review recipe](../recipes/code-re
 Design: UIS-CUS-001, API-CUS-002
 ```
 
+If you implemented a change to an existing design, also name the design pull requests or commits that made the change:
+
+```text
+Design-Change: #123, a1b2c3d
+```
+
+Separate several values with commas. Write `#` before a pull request number; a value without `#` is read as a commit. You can also paste the GitHub URL. The review then checks every changed point, not only the document as a whole.
+
 If you worked from an older version of the documents, also add the full 40-character commit of the design repository:
 
 ```text
 Design-Ref: 3f1c0a9e5b7d2c4e6f8a0b1c2d3e4f5a6b7c8d9e
 ```
 
-`Design-Ref` works only when the Project Leader enabled it.
+`Design-Change` and `Design-Ref` work only when the Project Leader enabled them.
 
 ## 2. Start the review
 
@@ -40,7 +48,7 @@ You need write access to the repository. The status comment shows the progress. 
 When the run finishes, BWV Workflows posts a **Review report** comment. Read it from the top:
 
 1. **Coverage:** which documents and files were read. If it says **Not checked against design**, fix the `Design:` line and run the review again.
-2. **Findings by severity**, **Optimal & common way**, **Spec coverage**, and **Bottom line:** the summary. **Bottom line** counts the findings that must be fixed.
+2. **Findings by severity**, **Optimal & common way**, **Spec coverage**, **Spec changes**, and **Bottom line:** the summary. **Spec changes** appears only with a `Design-Change:` line. **Bottom line** counts the findings that must be fixed.
 3. **Findings:** one checkbox per finding. Open **Details** to read the problem, its effect, and the suggested fix.
 
 | Severity                   | Meaning                                                                                   | Fix         |
@@ -68,12 +76,43 @@ Wait until your ticks are saved before you tick a post box. A long report contin
 BWV Workflows posts the findings as one pull request review:
 
 - A finding on a changed line becomes a comment on that line. Any other finding goes into the review text with its file and line.
+- If someone pushed after the review, each finding follows its line to the latest commit. When that line has changed, the finding goes into the review text with a note.
 - The review neither approves the pull request nor requests changes.
 - Each posted finding loses its checkbox and links to the review. You can post the remaining findings later.
 
 ## 5. Review again after a fix
 
-Push the fix, then comment `/bwv run code-review` again. Every run posts a new report for the latest commit and does not compare it with an earlier one. Use the newest report.
+**Pull request author:** For each comment on the code, do one of these:
+
+- Fix the code and push. You can squash, amend, or rebase and force-push as usual.
+- Reply in the thread when you disagree or when the behavior is intended. Give the reason, for example the section of the document or the decision that was made.
+
+Then comment again:
+
+```text
+/bwv run code-review
+```
+
+When the Project Leader enabled follow-up reviews, the new report covers only what changed and gives each open thread one conclusion:
+
+| Conclusion     | Meaning                                                     | Reply it proposes |
+| -------------- | ----------------------------------------------------------- | ----------------- |
+| `fixed`        | The new code solves the problem.                            | Reply and resolve |
+| `partly-fixed` | Something is still missing. The reply says what.            | Reply             |
+| `not-fixed`    | The problem is still there.                                 | Reply             |
+| `accepted`     | The explanation in the thread is supported by the facts.    | Reply and resolve |
+| `disputed`     | The explanation does not solve the problem, with a reason.  | Reply             |
+| `not checked`  | The review could not reach a conclusion. Check it yourself. | None              |
+
+Each proposed reply has its own checkbox, marked **(reply)** or **(reply and resolve)**. Tick the ones you agree with, then use the same post boxes as for findings. The bot never replies or resolves a thread by itself. It leaves a thread open when someone replied after the review ran.
+
+Findings that nobody posted are listed again with their checkboxes until they are fixed. Use the newest report.
+
+To review the whole pull request again and ignore the earlier reports, comment:
+
+```text
+/bwv run code-review full
+```
 
 ## When a post box does not work
 
