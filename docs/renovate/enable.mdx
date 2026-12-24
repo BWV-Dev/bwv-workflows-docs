@@ -1,0 +1,82 @@
+---
+title: Turn Renovate on for a repository
+sidebar_position: 2
+description: Add a Renovate config file so the nightly run picks up a repository, and remove it to stop.
+slug: /renovate/enable
+---
+
+👤 Responsible: Dev Leader
+
+A repository opts in with one file on its default branch. No change by the BWV Workflows maintainers is needed for each repository.
+
+## Before you start
+
+Renovate processes a repository only when all of these are true:
+
+1. The BWV Workflows maintainers have turned Renovate on for your organization.
+2. The BWV Workflows App is installed on the repository.
+3. The repository's **default branch** has a Renovate config file. A config file on any other branch does not count.
+4. The repository has the required topic, if the maintainers require one. Ask them which topic. Only a repository admin can add a topic.
+5. The repository is not archived. A fork also needs `"forkProcessing": "enabled"` in its config file.
+
+Renovate accepts these config file names. The first one found is used:
+
+`renovate.json`, `renovate.jsonc`, `renovate.json5`, `.github/renovate.json`, `.github/renovate.jsonc`, `.github/renovate.json5`, `.gitlab/renovate.json`, `.gitlab/renovate.jsonc`, `.gitlab/renovate.json5`, `.renovaterc`, `.renovaterc.json`, `.renovaterc.jsonc`, `.renovaterc.json5`, or a `renovate` key in `package.json`.
+
+## Step-by-step
+
+### 1. Check your BWV workflows
+
+👤 Responsible: Dev Leader
+
+Renovate's pull requests and pushes are ordinary GitHub events. A workflow in `.bwv/workflows.yml` whose trigger matches them starts for every Renovate pull request and rebase. Check your `on.pull_request` and `on.push` triggers first. See [Effects on your workflows](./review.mdx#effects-on-your-workflows).
+
+### 2. Add the config file
+
+👤 Responsible: Dev Leader
+
+Add `renovate.json` to the default branch through a pull request, like any other change:
+
+```json title="renovate.json"
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "baseBranchPatterns": ["develop"],
+  "prConcurrentLimit": 5
+}
+```
+
+Set `baseBranchPatterns` to the branch your team develops on. Renovate scans that branch and opens its pull requests against it. Without this option, Renovate uses the default branch:
+
+| Default branch | Development branch | What to do                                                                                                  |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `main`         | `develop`          | Keep `"baseBranchPatterns": ["develop"]`. Without it, Renovate opens pull requests directly against `main`. |
+| `develop`      | `develop`          | Remove the line. Renovate already uses `develop`.                                                           |
+| `main`         | `main`             | Remove the line. If the named branch does not exist, Renovate opens no pull requests.                       |
+
+The file itself must be on the default branch, even when Renovate works on `develop`. If you merge it to `develop` first, it takes effect only when it reaches the default branch.
+
+The [shared defaults](./configure.mdx#shared-defaults) already set the recommended Renovate preset, the time zone, the labels, the minor and patch groups, and the vulnerability summary on the Dashboard. So the file can stay this short. `prConcurrentLimit` caps how many Renovate pull requests stay open at once, which keeps the first run reviewable.
+
+Put repository-specific rules in the same file, such as ignored packages or extra groups. See [Configure Renovate](./configure.mdx).
+
+### 3. Wait for the first run
+
+👤 Responsible: Dev Leader
+
+The first night that processes your repository creates the **Dependency Dashboard** issue and opens the first pull requests. The nightly limit may delay the first run by a night or more. To start sooner, comment `/bwv renovate` in any issue or pull request of the repository. See [Run Renovate now](./run-now.mdx).
+
+### 4. Review the Dashboard
+
+👤 Responsible: Dev Leader
+
+Open the **Dependency Dashboard** issue. Check that it lists the package managers and dependencies you expect, then follow [Review Renovate pull requests](./review.mdx).
+
+## Turn Renovate off
+
+👤 Responsible: Dev Leader
+
+Delete the Renovate config file from the default branch. Both the nightly run and daytime requests require it, so Renovate stops at its next run.
+
+Renovate's open pull requests and `renovate/` branches stay in the repository. Close them and delete the branches by hand.
+
+Prefer deleting the file over `"enabled": false`. A repository with `"enabled": false` still takes a place in the nightly selection, and Renovate then stops at once.

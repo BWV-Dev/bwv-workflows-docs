@@ -1,0 +1,89 @@
+---
+title: Run Renovate now
+sidebar_position: 4
+description: Ask for a daytime Renovate run from the Dependency Dashboard or with /bwv renovate, and follow its status comment.
+slug: /renovate/run-now
+---
+
+👤 Responsible: Dev
+
+Renovate normally runs at night. Ask for a daytime run when a change should not wait, for example after you approve a major update or ask Renovate to rebase a pull request.
+
+## Who can ask
+
+Anyone with write access to the repository. The repository must meet the same conditions as the nightly run. See [Turn Renovate on](./enable.mdx#before-you-start).
+
+## Step-by-step
+
+### 1. Ask for a run
+
+👤 Responsible: Dev
+
+Use either way:
+
+- **Tick a checkbox on the Dependency Dashboard.** Any Renovate checkbox counts: approve a pending update, rebase or retry a pull request, or one of the "all" boxes. The tick keeps its usual meaning, and the daytime run applies it, even outside the repository's `schedule`. For example, ticking a major update under **Pending Approval** opens its pull request in that daytime run, usually within a few minutes when BWV Workflows is idle. If the daytime run waits longer than 3 hours or fails, the nightly run opens it.
+- **Comment `/bwv renovate`** as a new line in any issue or pull request of the repository. Use it when the Dashboard has no checkbox to tick. BWV Workflows adds a 👍 reaction to an accepted command. Outside the repository's `schedule`, this run opens no new update pull requests. It only updates existing pull requests and branches, and opens vulnerability fixes. See [Fit `schedule` to the run windows](./configure.mdx#fit-schedule-to-the-run-windows).
+
+BWV Workflows ignores:
+
+- an untick, a title edit, or a box that was already ticked;
+- ticks made by a bot, and checkboxes in any issue other than the Dashboard that Renovate wrote;
+- the rebase checkbox in a Renovate pull request body. Renovate still applies it on its next run. Tick the matching box on the Dashboard to apply it now.
+
+### 2. Follow the status comment
+
+👤 Responsible: Dev
+
+BWV Workflows answers in one comment in the same issue or pull request and edits it as the run progresses. Times are in UTC.
+
+| What you see                                                                 | What it means                                                                         |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ⏳ **Renovate queued for this repository by …**                              | The request is accepted.                                                              |
+| … **It joined the run already waiting.**                                     | A run was already queued. Your request rides along.                                   |
+| … **It starts once the run in progress ends, so it sees this request.**      | A run was already running. One more run follows it.                                   |
+| ⏳ **Renovate waiting for capacity on this repository since …**              | The run started and is preparing: memory, vulnerability data, or the Renovate image.  |
+| ⏳ **Renovate waiting for the engine to be idle since …; next try around …** | BWV Workflows is busy with other jobs. The run tries again by itself.                 |
+| ▶️ **Renovate running on this repository since …**                           | Renovate is working.                                                                  |
+| ✅ **Renovate finished at … after …**                                        | Done. The Dependency Dashboard and its pull requests show what changed.               |
+| ❌ **Renovate did not finish (…)**                                           | The run stopped. See [When a run does not finish](#when-a-run-does-not-finish).       |
+| ⚠️ **Renovate not queued for …: …**                                          | The request was refused. See [When a request is refused](#when-a-request-is-refused). |
+
+The comment shows at most three lines: the newest request, the run in progress, and **Previous run:** with the last result. A refusal never hides a run in progress.
+
+### 3. Check the result
+
+👤 Responsible: Dev
+
+When the comment shows ✅, open the Dependency Dashboard and Renovate's pull requests. Review them as usual. See [Review Renovate pull requests](./review.mdx).
+
+## How waiting works
+
+- A daytime run starts only when BWV Workflows is idle. It never waits in front of other BWV Workflows jobs. While other jobs run, it tries again every 5 minutes, for at most 3 hours.
+- BWV Workflows jobs that start while a daytime run is in progress wait for it to end.
+- A daytime run stops after **20 minutes**. The nightly run has more time.
+- One repository has at most one daytime run at a time. Asking again while a run waits joins that run. Asking while a run is in progress queues one more run, no matter how many times you ask.
+- No daytime run happens at night. The nightly run processes the repository instead.
+
+## When a request is refused
+
+| Reason in the comment                                                                          | What to do                                                                        |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Renovate runs only for people with write access to this repository.`                          | Ask someone with write access.                                                    |
+| `Renovate is not enabled on this engine.`                                                      | Ask the BWV Workflows maintainers.                                                |
+| `this repository is not one Renovate runs on (no Renovate config file on the default branch).` | Merge a config file to the default branch. See [Turn Renovate on](./enable.mdx).  |
+| `this repository is not one Renovate runs on (no matching topic …).`                           | Ask a repository admin to add the topic the maintainers require.                  |
+| `this repository is not one Renovate runs on (archived).` or `(fork without forkProcessing …)` | Renovate does not run on archived repositories or on forks that do not enable it. |
+| `the engine could not read this repository from GitHub; ask again later.`                      | Ask again later.                                                                  |
+| `the engine’s Renovate topic filter is invalid.`                                               | Tell the BWV Workflows maintainers.                                               |
+
+## When a run does not finish
+
+Every ❌ line ends with **The nightly Renovate run will try this repository again.**
+
+| Reason in the comment                         | What it means                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `stopped at the 20 min daytime limit`         | The repository needs more time. Let the nightly run finish it.                       |
+| `the runners' memory stayed busy for 3 h`     | BWV Workflows stayed busy. Ask again later or wait for the night.                    |
+| `out of memory …`                             | Renovate needed more memory than a daytime run allows. Wait for the night.           |
+| `interrupted by an engine stop or restart`    | BWV Workflows stopped or restarted during the run. Ask again if it is still daytime. |
+| `the engine stopped before Renovate finished` | The same, detected after the stop.                                                   |

@@ -1,0 +1,90 @@
+---
+title: Use a maintenance branch
+sidebar_position: 6
+description: "Optional flow: collect Renovate updates on a maintenance branch and merge them into develop periodically."
+slug: /renovate/maintenance-branch
+---
+
+👤 Responsible: Dev Leader and Dev
+
+This is an optional, extended flow. In the standard setup, Renovate opens its pull requests directly against `develop`, and most repositories need nothing more. See [Turn Renovate on](./enable.mdx#2-add-the-config-file). Use this flow when your team wants to collect and test dependency updates on a separate branch before they reach `develop`.
+
+This page uses `develop` for the development branch and `maintenance` for the branch that collects updates. Replace them with your own branch names.
+
+## How it works
+
+1. Renovate scans `maintenance` and opens its pull requests against it.
+2. Dev reviews, tests and merges those pull requests into `maintenance`.
+3. Dev merges `maintenance` into `develop` periodically. There is no fixed day.
+4. Dev merges `develop` into `maintenance` only in the [two cases below](#when-to-merge-develop-into-maintenance).
+
+| Direction                 | When                                                                 |
+| ------------------------- | -------------------------------------------------------------------- |
+| Renovate → `maintenance`  | Every Renovate run                                                   |
+| `maintenance` → `develop` | Periodically, and right after a vulnerability fix                    |
+| `develop` → `maintenance` | Only after a package is added on `develop`, or to resolve a conflict |
+
+## Set it up
+
+👤 Responsible: Dev Leader
+
+1. Create `maintenance` from the latest `develop` and push it.
+2. Set `baseBranchPatterns` to `maintenance` in the Renovate config file on the **default branch**:
+
+   ```json title="renovate.json"
+   {
+     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+     "baseBranchPatterns": ["maintenance"]
+   }
+   ```
+
+3. If GitHub's **Automatically delete head branches** setting is on, turn it off or restore `maintenance` after each merge into `develop`. Otherwise GitHub deletes `maintenance` when that pull request is merged.
+4. If you use BWV workflows or other CI on pull requests, check that their triggers include `maintenance` as a base branch. For a pull request, BWV Workflows reads `.bwv/workflows.yml` from the base branch, so `maintenance` needs that file too.
+
+Keep changing the Renovate config file on the default branch only. The copy on `maintenance` has no effect.
+
+## Merge maintenance into develop
+
+👤 Responsible: Dev
+
+1. Check whether `maintenance` conflicts with `develop`. If it does, [merge `develop` into `maintenance`](#when-to-merge-develop-into-maintenance) first.
+2. Open a pull request from `maintenance` to `develop`.
+3. Build and test it, then merge it with a **merge commit**. Squash and rebase merges give the same changes new commits, so the two branches can conflict again next time.
+
+**Do not wait after a vulnerability fix.** When you merge a pull request labelled `security` into `maintenance`, merge `maintenance` into `develop` right away. Until then, `develop` still has the vulnerable version.
+
+## When to merge develop into maintenance
+
+👤 Responsible: Dev
+
+Merge in this direction only in these two cases:
+
+| Case                                 | When to merge                                                    | Why                                                                                                                           |
+| ------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| A new package was added on `develop` | When the package is added                                        | Renovate reads dependency files only from `maintenance`. It does not update or check a package that exists only on `develop`. |
+| `develop` and `maintenance` conflict | Before you open the pull request from `maintenance` to `develop` | The conflict is resolved and tested on `maintenance`, not on `develop`.                                                       |
+
+A package removed on `develop` stays on `maintenance` until the next merge in this direction, so Renovate can still open pull requests for it. Close them, or merge `develop` into `maintenance` sooner.
+
+:::tip
+When you review a pull request to `develop` that adds a package to `package.json`, `composer.json` or a similar file, also plan the merge into `maintenance`.
+:::
+
+### Resolve lock file conflicts
+
+Lock files such as `package-lock.json` and `composer.lock` conflict often. Do not edit them by hand:
+
+1. Resolve the conflict in the dependency file, such as `package.json` or `composer.json`.
+2. Regenerate the lock file with your package manager.
+3. Build and test before you push.
+
+### Open Renovate pull requests
+
+After you merge `develop` into `maintenance`, open Renovate pull requests can show conflicts. Renovate updates them on its next run. To update them sooner, [run Renovate now](./run-now.mdx).
+
+## Stop using this flow
+
+👤 Responsible: Dev Leader
+
+1. Merge `maintenance` into `develop` one last time.
+2. Set `baseBranchPatterns` back to `develop` in the config file on the default branch. If `develop` is the default branch, remove the option instead. Renovate uses `develop` from its next run.

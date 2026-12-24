@@ -37,6 +37,8 @@ Put user documentation under `docs/`. Give every page front matter with a short 
 👤 Responsible: Project Leader and Dev & Com
 ```
 
+Com does not take part in Renovate, so the pages under `docs/renovate/` use `Dev Leader`, `Dev`, or `Dev Leader and Dev` instead.
+
 Use short imperative sentences. Introduce the workflow, then give step-by-step instructions. Name the responsible role in each step and include the exact command or YAML when it helps the reader.
 
 Keep all content suitable for a public, indexed repository even though the site requests no indexing:

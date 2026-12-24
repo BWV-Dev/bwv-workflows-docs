@@ -1,0 +1,130 @@
+---
+title: Configure Renovate
+sidebar_position: 3
+description: Start from the shared defaults, override them, fit a schedule to the run windows, and approve major updates.
+slug: /renovate/configure
+---
+
+👤 Responsible: Dev Leader
+
+Your `renovate.json` sits on top of shared defaults. BWV Workflows also sets a few safety options that no repository can change.
+
+## Shared defaults
+
+The shared defaults live in `recipes/renovate/v1/global.json` of `BWV-Dev/bwv-workflows-recipes`. BWV Workflows reads them at the `renovate/v1` tag, never from a branch, so they change only through a reviewed release.
+
+| Option                                        | Value                      | Effect                                                                                                                               |
+| --------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `extends`                                     | `["config:recommended"]`   | Renovate's recommended preset, including the Dependency Dashboard and monorepo groups.                                               |
+| `timezone`                                    | `Asia/Ho_Chi_Minh`         | Reads `schedule` in this time zone.                                                                                                  |
+| `prHourlyLimit`                               | `0`                        | No hourly limit, because Renovate runs once a night.                                                                                 |
+| `labels`                                      | `["dependencies"]`         | Labels every Renovate pull request.                                                                                                  |
+| `vulnerabilityAlerts.addLabels`               | `["security"]`             | Adds `security` to vulnerability fixes.                                                                                              |
+| `dependencyDashboard.osvVulnerabilitySummary` | `unresolved`               | Lists unresolved vulnerabilities on the Dashboard.                                                                                   |
+| `packageRules`                                | Two minor and patch groups | `dependencies` with `require`, and `devDependencies` with `require-dev`. See [What Renovate opens](./index.mdx#what-renovate-opens). |
+
+The shared defaults set no `schedule`. Each repository chooses its own, if any.
+
+If BWV Workflows cannot read the shared defaults on a night, that night runs with Renovate's own defaults plus your `renovate.json`. Your labels and groups may then differ for one night.
+
+## Override a default
+
+Anything your `renovate.json` sets wins over the shared defaults. Most options replace the default value. `packageRules` and `extends` add to it.
+
+Labels need care. `labels` replaces `dependencies`; `addLabels` adds to it:
+
+| Your `renovate.json`                            | Update pull request       | Vulnerability fix          |
+| ----------------------------------------------- | ------------------------- | -------------------------- |
+| Nothing                                         | `dependencies`            | `dependencies`, `security` |
+| `"labels": ["deps"]`                            | `deps`                    | `deps`, `security`         |
+| `"addLabels": ["backend"]`                      | `dependencies`, `backend` | `dependencies`, `security` |
+| `"vulnerabilityAlerts": { "labels": ["vuln"] }` | `dependencies`            | `vuln`, `security`         |
+
+A vulnerability fix always keeps `security`. A top-level `addLabels` does not reach vulnerability fixes.
+
+## Options BWV Workflows always sets
+
+Your `renovate.json` cannot change these:
+
+- **No automerge.** A person merges every Renovate pull request.
+- **Pull requests open at once.** `prCreation` has no effect.
+- **No package scripts or extra commands.** Renovate updates lock files without install scripts, and `postUpgradeTasks` do not run.
+- **No Renovate status checks.** Renovate adds no checks of its own to its pull requests.
+- **No GitHub Actions updates.** They are off by default. Turning them back on fails, because the App cannot change files under `.github/workflows/`.
+- **No onboarding pull request.** A repository without a config file is skipped.
+
+Do not set `force` or any automerge option, including under `vulnerabilityAlerts`. They either have no effect or let a change reach the default branch without review. Options that only a Renovate administrator may set produce a config warning and no effect.
+
+## Fit `schedule` to the run windows
+
+Leave `schedule` unset unless you need fewer runs. Without it, Renovate acts on every run.
+
+Renovate runs only in the windows listed in [When Renovate runs](./index.mdx#when-renovate-runs). A `schedule` must overlap them, or the repository gets no update pull requests. Safe values:
+
+```json title="renovate.json — every night"
+{
+  "schedule": ["after 10pm", "before 5am"]
+}
+```
+
+```json title="renovate.json — Friday night only"
+{
+  "schedule": ["after 10pm on friday", "before 5am on saturday"]
+}
+```
+
+A daytime run follows the same `schedule` for updates nobody asked for. Outside the `schedule`:
+
+- An item ticked on the Dependency Dashboard, such as an approval, a rebase, or a retry, is done in that run anyway.
+- Existing Renovate pull requests and branches are still updated.
+- Vulnerability fixes ignore `schedule` by Renovate's own default.
+- `/bwv renovate` without a tick opens no new update pull requests. It only updates existing pull requests and branches, and opens vulnerability fixes.
+
+See [Run Renovate now](./run-now.mdx).
+
+## Keep the time zone
+
+The shared defaults set `"timezone": "Asia/Ho_Chi_Minh"`, the same time zone as the run windows. If you set another `timezone`, Renovate reads your `schedule` in that zone. Convert the windows before you write the `schedule`.
+
+## Wait for new releases to settle
+
+Use `minimumReleaseAge` to skip releases that are too new:
+
+```json title="renovate.json"
+{
+  "minimumReleaseAge": "3 days"
+}
+```
+
+Renovate waits until a release is at least that old before it opens the pull request. Because Renovate runs at night, the pull request opens on the first run after that age. Vulnerability fixes are not delayed by Renovate's own default.
+
+## Choose the target branch
+
+Use `baseBranchPatterns` when your team develops on a branch other than the default branch. Renovate scans that branch and opens its pull requests against it:
+
+```json title="renovate.json"
+{
+  "baseBranchPatterns": ["develop"]
+}
+```
+
+Keep the config file on the default branch. BWV Workflows and Renovate read it only there, even when the pull requests target another branch.
+
+To collect updates on a separate branch before they reach your development branch, see [Use a maintenance branch](./maintenance-branch.mdx). That flow is optional.
+
+## Approve major updates on the Dashboard
+
+This is optional and not part of the shared defaults. Add it to `renovate.json` when your team wants to decide on each major update first:
+
+```json title="renovate.json"
+{
+  "major": { "dependencyDashboardApproval": true }
+}
+```
+
+Then:
+
+- A major update opens no pull request. It waits under **Pending Approval** on the Dependency Dashboard, with a checkbox.
+- Each major update is approved on its own, because the minor and patch groups never include majors.
+- Vulnerability fixes are never held. A fix that is a major version still opens its pull request directly.
+- Ticking the box also asks for a daytime run, and Renovate opens the pull request in that run. This usually takes a few minutes when BWV Workflows is idle. If the daytime run waits longer than 3 hours or fails, the nightly run opens it. See [Run Renovate now](./run-now.mdx).
