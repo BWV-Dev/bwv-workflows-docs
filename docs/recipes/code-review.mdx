@@ -169,7 +169,7 @@ With `reviewHistory`, a second `/bwv run code-review` on the same pull request d
 - **Only the changed content is reviewed.** The comparison uses the content of the diff, not the commits. A squash, an amend, or a rebase that keeps the same content finds nothing new, and force-pushing is fine.
 - **Each open thread gets a conclusion.** The review reads the new code and the replies in the thread, then proposes a reply. A reviewer chooses whether to post it.
 - **Earlier findings stay visible.** An open finding is not reported twice, and it still counts in **Bottom line** until it is fixed or accepted.
-- **Nothing changed means no review.** When the content is the same and no thread is open, no model runs.
+- **Nothing new means no review.** When the content is the same and no member wrote or edited a comment in an open thread, no model runs. The new report repeats the earlier conclusions and names the review that made each one.
 
 The whole pull request is reviewed again when a design document or `CODING_STANDARDS.md` changed, when the earlier result cannot be read, or when someone comments `/bwv run code-review full`. The report states the reason.
 
