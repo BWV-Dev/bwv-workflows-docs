@@ -33,7 +33,11 @@ Only `skill` and `command` accept `args`. A `skill` or `command` file must alrea
 
 Put `timeoutMinutes` on the step. Put `model`, `effort`, `maxTurns`, `permissionMode`, and tool lists inside `claude`, or provide their shared values in root `defaults`.
 
+`model` takes an alias or a full model ID. An alias follows the engine: `sonnet` and `opus` currently run Claude Sonnet 5.6 and Claude Opus 5.6, `haiku` runs Claude Haiku 5.5, and an engine upgrade can move them. Use a full ID such as `claude-opus-5-5` to stay on one model.
+
 Keep `allowedTools` narrow. A broad shell permission can reach paths that a file-edit denial was meant to protect, so grant only specific rules such as `Bash(git diff:*)`.
+
+With the default `permissionMode: acceptEdits`, Claude can create and edit files without a rule, but it cannot run `mv`. Add `Bash(mv:*)` to a step that renames files.
 
 `permissionDenials` sits beside `claude` and defaults to `fail`. A denied tool then fails the step even when the Claude CLI exits successfully. Set it to `warn` only when a later deterministic gate proves the required output: the tool stays blocked, the step row shows a warning, and an otherwise failed Claude result still fails.
 

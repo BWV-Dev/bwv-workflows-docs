@@ -34,7 +34,7 @@ Set `id` on a step, then read its result as `${{ steps.<id>.output }}`:
 | `claude` with `forEach` and `fanout: process` | An array with one entry per item, in item order. See [Handle each item outcome](#4-handle-each-item-outcome). |
 | `shell`                                       | Trimmed stdout, up to 64 KiB per command.                                                                     |
 | `shell` with `forEach`                        | An array of stdout strings in item order.                                                                     |
-| `shell` with `outputJson: true`               | Stdout parsed as JSON. Invalid JSON fails the step.                                                           |
+| `shell` with `outputJson: true`               | Stdout parsed as JSON, up to 1 MiB (64 KiB per item with `forEach`). Invalid or longer JSON fails the step.   |
 
 Use `outputJson: true` when another step needs fields or an array rather than
 plain text:
@@ -83,6 +83,23 @@ workflows:
 A non-zero shell exit still records its output but fails the step. Make a
 reporting script exit `0` when its findings are valid output; use a non-zero
 exit only when the check itself failed.
+
+#### Pass a large output as a file
+
+One value in a `shell` command can hold at most 128 KiB, and a larger one fails the step. When a script needs the whole result of a step, pass the path of its JSON file instead:
+
+```yaml
+- id: review
+  claude:
+    prompt: Review the pull request.
+    outputSchema:
+      type: object
+      required: [findings]
+- id: count
+  shell: jq '.findings | length' "${{ steps.review.outputFile }}"
+```
+
+`outputFile` exists for a `claude` step with `outputSchema` and for a `shell` step with `outputJson: true`, both without `forEach`. The file is read-only and is never published. The value is empty when the step was skipped or failed.
 
 ### 2. Use expressions in the right context
 
@@ -254,6 +271,8 @@ passes:
 
 - `comment: true` posts a standalone summary. A string posts that text.
   `false` is the default. See [Post a separate result comment](#post-a-separate-result-comment).
+- `review` posts a report whose findings a reviewer can select and post on the
+  code. See [Let a reviewer post findings](#let-a-reviewer-post-findings).
 - `createPullRequest` commits changed files and creates or updates a pull
   request. Set its required `branch` and `title`; `base`, `body`, `draft`, and
   `labels` are optional.
@@ -288,6 +307,49 @@ Posting the result comment never fails the run. If GitHub still refuses it after
 a few quick retries, the run stays successful and its status comment and check
 run say that the result comment could not be posted, with the command to run the
 workflow again.
+
+#### Let a reviewer post findings
+
+Use `onSuccess.review` when a step produces review findings and a person should
+choose which ones reach the code. The value is one expression that gives an
+object with a `report` and a list of `findings`:
+
+```yaml title=".bwv/workflows.yml"
+onSuccess:
+  review: ${{ steps.review.output }}
+```
+
+```json title="Output of the review step"
+{
+  "report": "Checked 4 files.",
+  "findings": [
+    {
+      "id": "F1",
+      "label": "CRITICAL · Spec",
+      "title": "Missing duplicate e-mail check",
+      "path": "src/customer/service.ts",
+      "line": 42,
+      "body": "The document requires an error when the e-mail is already used."
+    }
+  ]
+}
+```
+
+`path` and `line` are optional; every other field is required, and unknown
+fields fail the run. BWV Workflows posts nothing on the code until someone with
+write access selects findings and ticks a post box. See
+[Review code and post findings](../pull-requests/code-review) for the reviewer's
+steps.
+
+Every successful run posts a new report. After the new report is posted, the
+older reports of the same workflow on that pull request are hidden as outdated.
+They are not deleted, and a report that cannot be hidden never fails the run.
+
+To let the next run read the earlier reports and their threads, set `reviewHistory` to a directory that does not exist in your repository. The step reads the path from `${{ reviewHistory.manifest }}`, and may add `replies` to answer open threads. The [code-review recipe](../recipes/code-review#how-a-follow-up-review-works) uses this for follow-up reviews.
+
+The workflow must run on a pull request, so `onSuccess.review` is refused with
+`on.push`, `on.manual.branches`, `loop`, and `sourcePrGrouping`. The
+[code-review recipe](../recipes/code-review) produces this data for you.
 
 ### 6. Choose the clone depth
 

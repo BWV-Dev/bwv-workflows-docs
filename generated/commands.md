@@ -1,6 +1,6 @@
 | Command | What it does |
 |---|---|
-| `/bwv run <workflow> [on <branch>]` | Run a workflow that declares `on.manual`. |
+| `/bwv run <workflow> [full \| on <branch>]` | Run a workflow that declares `on.manual`; `full` reviews the whole pull request again, ignoring earlier review reports. |
 | `/bwv retry [name]` | Run a workflow or group again; with no name, everything that failed. |
 | `/bwv recreate <group\|workflow\|#pr>` | Recreate a group or workflow output; for `#pr`, stop loading that closed batch so the plan redoes its work. |
 | `/bwv status` | List the latest BWV check run of this pull request. |

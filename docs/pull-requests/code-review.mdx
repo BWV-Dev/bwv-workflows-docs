@@ -1,0 +1,135 @@
+---
+title: Review code and post findings
+sidebar_position: 8
+description: Ask BWV Workflows to review a pull request, then select which findings to post on the code.
+slug: /pull-requests/code-review
+---
+
+👤 Responsible: Dev & Com
+
+Use this guide when your project has the [code-review recipe](../recipes/code-review). BWV Workflows reviews the pull request and lists its findings. You decide which findings to post on the code.
+
+## 1. Name the design documents
+
+**Pull request author:** Add the codes of the documents you implemented to the pull request description:
+
+```text
+Design: UIS-CUS-001, API-CUS-002
+```
+
+If you implemented a change to an existing design, also name the design pull requests or commits that made the change:
+
+```text
+Design-Change: #123, a1b2c3d
+```
+
+Separate several values with commas. Write `#` before a pull request number; a value without `#` is read as a commit. You can also paste the GitHub URL. The review then checks every changed point, not only the document as a whole.
+
+If you worked from an older version of the documents, also add the full 40-character commit of the design repository:
+
+```text
+Design-Ref: 3f1c0a9e5b7d2c4e6f8a0b1c2d3e4f5a6b7c8d9e
+```
+
+`Design-Change` and `Design-Ref` work only when the Project Leader enabled them.
+
+## 2. Start the review
+
+Comment on the open pull request:
+
+```text
+/bwv run code-review
+```
+
+You need write access to the repository. The status comment shows the progress. A small pull request takes a few minutes; a large one takes longer.
+
+## 3. Read the report
+
+When the run finishes, BWV Workflows posts a **Review report** comment. Read it from the top:
+
+1. **Bottom line:** how many findings must be fixed and whether the code is built the right way.
+2. **Needs attention:** what the review could not check, and requirements that are not met but have no finding. If it says **Not checked against design**, fix the `Design:` line and run the review again. This section appears only when there is something to report.
+3. **Folded sections:** the evidence, such as **Coverage** (the documents and files that were read), **Spec coverage**, and **Spec changes**. Open them when you need the details. Each title line shows the counts.
+4. **Findings:** one checkbox per finding. Open **Details** to read the problem, its effect, and the suggested fix.
+
+| Severity                   | Meaning                                                                                   | Fix         |
+| -------------------------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `CRITICAL`                 | A security hole, lost or damaged data, a missing core requirement, or a broken feature.   | Required    |
+| `MAJOR`                    | Wrong behavior in some cases, a degradation, or a real performance problem.               | Recommended |
+| `MINOR`, `TRIVIAL`, `INFO` | Small problems and notes.                                                                 | Your choice |
+| Any with `CODING_STANDARD` | A critical or required rule of `CODING_STANDARDS.md` is broken.                           | Required    |
+| `OPT-n`                    | A better or more common way to write the code. `adopt-now` is worth doing in this change. | Your choice |
+
+A finding can be wrong. Check it against the code before you post it.
+
+## 4. Select and post findings
+
+Ticking a finding posts nothing. Select first, then tick one box under **Post to the pull request**:
+
+| Box                                            | What it posts                                              |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| **Post the selected findings**                 | Only the findings you ticked.                              |
+| **Post all findings**                          | Every finding not posted yet.                              |
+| **Post all findings except the selected ones** | Every finding not posted yet, without the ones you ticked. |
+
+Wait until your ticks are saved before you tick a post box. A long report continues in more than one comment; the post boxes are in the last one and use the ticks of every part.
+
+BWV Workflows posts the findings as one pull request review:
+
+- A finding on a changed line becomes a comment on that line. Any other finding goes into the review text with its file and line.
+- If someone pushed after the review, each finding follows its line to the latest commit. When that line has changed, the finding goes into the review text with a note.
+- The review neither approves the pull request nor requests changes.
+- Each posted finding loses its checkbox and links to the review. You can post the remaining findings later.
+
+## 5. Review again after a fix
+
+**Pull request author:** For each comment on the code, do one of these:
+
+- Fix the code and push. You can squash, amend, or rebase and force-push as usual.
+- Reply in the thread when you disagree or when the behavior is intended. Give the reason, for example the section of the document or the decision that was made.
+
+Then comment again:
+
+```text
+/bwv run code-review
+```
+
+When the Project Leader enabled follow-up reviews, the new report covers only what changed and gives each open thread one conclusion:
+
+| Conclusion     | Meaning                                                     | Reply it proposes |
+| -------------- | ----------------------------------------------------------- | ----------------- |
+| `fixed`        | The new code solves the problem.                            | Reply and resolve |
+| `partly-fixed` | Something is still missing. The reply says what.            | Reply             |
+| `not-fixed`    | The problem is still there.                                 | Reply             |
+| `accepted`     | The explanation in the thread is supported by the facts.    | Reply and resolve |
+| `disputed`     | The explanation does not solve the problem, with a reason.  | Reply             |
+| `not checked`  | The review could not reach a conclusion. Check it yourself. | None              |
+
+Each proposed reply has its own checkbox, marked **(reply)** or **(reply and resolve)**. Tick the ones you agree with, then use the same post boxes as for findings. The bot never replies or resolves a thread by itself. It leaves a thread open when someone replied after the review ran.
+
+A conclusion such as `disputed (review 5)` was made by that review and kept, because neither the code nor the comments in the thread changed since. **reply posted** means the proposed reply is already in the thread.
+
+Findings without a thread are followed too, until they are fixed. A finding that nobody posted keeps its checkbox. A finding that was posted in the review text is listed under **Earlier findings without a thread**.
+
+When a new report is posted, BWV Workflows hides the older reports of the same workflow as outdated. Nothing is deleted: select **Show comment** on GitHub to open one. Use the newest report, because it already carries every finding that is still open.
+
+To review the whole pull request again and ignore the earlier reports, comment:
+
+```text
+/bwv run code-review full
+```
+
+## When a post box does not work
+
+The bot unticks the box and writes the reason below it. Your selection stays.
+
+| Message                                      | What to do                                                                                                       |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `No finding is selected.`                    | Tick at least one finding, then tick the box again.                                                              |
+| `Every remaining finding is selected`        | Nothing is left to post. Untick a finding or use another box.                                                    |
+| `Tick one post box at a time.`               | Tick only one box.                                                                                               |
+| `The pull request is not open`               | Findings can be posted only on an open pull request.                                                             |
+| `Posting review findings needs write access` | Ask someone with write access to post them.                                                                      |
+| `This report cannot be read back`            | A comment of the report was deleted or changed. Run the review again.                                            |
+| `not replied: GitHub refused`                | The reply was not accepted, for example because the conversation is locked. Tick the reply and a post box again. |
+| `Posting failed`                             | Tick the box again. A finding is never posted twice.                                                             |
