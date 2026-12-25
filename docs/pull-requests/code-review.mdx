@@ -47,9 +47,10 @@ You need write access to the repository. The status comment shows the progress. 
 
 When the run finishes, BWV Workflows posts a **Review report** comment. Read it from the top:
 
-1. **Coverage:** which documents and files were read. If it says **Not checked against design**, fix the `Design:` line and run the review again.
-2. **Findings by severity**, **Optimal & common way**, **Spec coverage**, **Spec changes**, and **Bottom line:** the summary. **Spec changes** appears only with a `Design-Change:` line. **Bottom line** counts the findings that must be fixed.
-3. **Findings:** one checkbox per finding. Open **Details** to read the problem, its effect, and the suggested fix.
+1. **Bottom line:** how many findings must be fixed and whether the code is built the right way.
+2. **Needs attention:** what the review could not check, and requirements that are not met but have no finding. If it says **Not checked against design**, fix the `Design:` line and run the review again. This section appears only when there is something to report.
+3. **Folded sections:** the evidence, such as **Coverage** (the documents and files that were read), **Spec coverage**, and **Spec changes**. Open them when you need the details. Each title line shows the counts.
+4. **Findings:** one checkbox per finding. Open **Details** to read the problem, its effect, and the suggested fix.
 
 | Severity                   | Meaning                                                                                   | Fix         |
 | -------------------------- | ----------------------------------------------------------------------------------------- | ----------- |
@@ -108,7 +109,9 @@ Each proposed reply has its own checkbox, marked **(reply)** or **(reply and res
 
 A conclusion such as `disputed (review 5)` was made by that review and kept, because neither the code nor the comments in the thread changed since. **reply posted** means the proposed reply is already in the thread.
 
-Findings without a thread are followed too, until they are fixed. A finding that nobody posted keeps its checkbox. A finding that was posted in the review text is listed under **Earlier findings without a thread**. Use the newest report.
+Findings without a thread are followed too, until they are fixed. A finding that nobody posted keeps its checkbox. A finding that was posted in the review text is listed under **Earlier findings without a thread**.
+
+When a new report is posted, BWV Workflows hides the older reports of the same workflow as outdated. Nothing is deleted: select **Show comment** on GitHub to open one. Use the newest report, because it already carries every finding that is still open.
 
 To review the whole pull request again and ignore the earlier reports, comment:
 

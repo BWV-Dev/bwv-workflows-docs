@@ -341,6 +341,10 @@ write access selects findings and ticks a post box. See
 [Review code and post findings](../pull-requests/code-review) for the reviewer's
 steps.
 
+Every successful run posts a new report. After the new report is posted, the
+older reports of the same workflow on that pull request are hidden as outdated.
+They are not deleted, and a report that cannot be hidden never fails the run.
+
 To let the next run read the earlier reports and their threads, set `reviewHistory` to a directory that does not exist in your repository. The step reads the path from `${{ reviewHistory.manifest }}`, and may add `replies` to answer open threads. The [code-review recipe](../recipes/code-review#how-a-follow-up-review-works) uses this for follow-up reviews.
 
 The workflow must run on a pull request, so `onSuccess.review` is refused with

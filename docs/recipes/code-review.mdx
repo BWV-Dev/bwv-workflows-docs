@@ -160,7 +160,7 @@ Merge the configuration first. BWV Workflows reads `.bwv/workflows.yml`, `CODING
 /bwv run code-review
 ```
 
-Check **Coverage** at the top of the report. It lists the documents that were read, the commit of the design repository, and the files that were skipped.
+Read **Needs attention** first, if the report has it. Then open the folded **Coverage** section. It lists the documents that were read, the commit of the design repository, and the files that were skipped.
 
 ## How a follow-up review works
 
@@ -170,6 +170,7 @@ With `reviewHistory`, a second `/bwv run code-review` on the same pull request d
 - **Each open thread gets a conclusion.** The review reads the new code and the replies in the thread, then proposes a reply. A reviewer chooses whether to post it.
 - **Earlier findings stay visible.** An open finding is not reported twice, and it still counts in **Bottom line** until it is fixed or accepted.
 - **Nothing new means no review.** When the content is the same and no member wrote or edited a comment in an open thread, no model runs. The new report repeats the earlier conclusions and names the review that made each one.
+- **Only the newest report stays open.** Older reports of the same workflow are hidden as outdated on GitHub, not deleted.
 
 The whole pull request is reviewed again when a design document or `CODING_STANDARDS.md` changed, when the earlier result cannot be read, or when someone comments `/bwv run code-review full`. The report states the reason.
 
