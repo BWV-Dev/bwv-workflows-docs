@@ -67,7 +67,8 @@ Add this comment as the first line of every recipe file:
 apiVersion: 1
 ```
 
-Use the `recipe-v1` schema for local recipes under `.bwv/recipes/`.
+Use the `recipe-v1` schema for local recipes under `.bwv/recipes/`, and for
+`recipes/**/*.yml` in a repository that hosts shared recipes.
 
   </TabItem>
   <TabItem value="settings" label="VS Code settings">
@@ -84,7 +85,9 @@ Create or update `.vscode/settings.json` in the repository:
 ```
 
 Use this option when the team wants one shared mapping without header comments
-in every YAML file.
+in every YAML file. In JetBrains IDEs, add the same URLs under **Settings →
+Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings**; they ignore
+the header comment.
 
   </TabItem>
 </Tabs>
@@ -102,7 +105,20 @@ in every YAML file.
 5. Open a recipe file and confirm that `apiVersion`, `inputs`, `workflows`, and
    `steps` receive recipe-aware suggestions.
 
+After `uses:` of an allowed shared recipe, the editor also suggests that
+recipe's `with:` inputs, marks the required ones, and flags unknown keys. The
+suggestions follow the shared recipe's default branch, not the ref you pin, so
+for an older tag the check run is the authority. Local recipes get no `with:`
+suggestions. A shared recipe change can take up to 15 minutes to reach the
+editor.
+
+:::caution Recipe inputs are visible to every schema reader
+An input's `default`, `enum`, and `pattern` appear in the editor schema. Never
+put a secret or an internal address there.
+:::
+
 :::warning Schema validation is not the final check
 Some rules depend on the complete workflow and run only when BWV Workflows
-reads the configuration. Treat a successful check run as the final validation.
+reads the configuration, such as exactly one of `prompt`, `skill`, or
+`command`, and unique step IDs. Treat a successful check run as the final validation.
 :::
