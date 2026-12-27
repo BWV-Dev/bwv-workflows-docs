@@ -13,10 +13,10 @@ Use this page after Dev & Com have followed [Working on a pull request](/pull-re
 
 ## Start with the current result
 
-Open the latest commit and find these reports:
+Find these reports:
 
-- `bwv/<workflow>` summarizes the workflow.
-- `bwv/<workflow>/<group>` reports one source group.
+- `bwv/<workflow>` summarizes the workflow. On a merged sync pull request, it is the only BWV check on the latest commit.
+- `bwv/<workflow>/<group>` reports one source group. For a merge, it is on the merge commit; open it from the tracker. Each output pull request also has one on its own commits.
 - The status comment shows one workflow. A **BWV source groups** tracker shows every group from a grouped workflow.
 
 ![A workflow check and a source-group check in the pull request Checks view](/img/screenshots/read-checks-status-workflow-group.png)
@@ -27,7 +27,7 @@ A **planned** tracker before merge is advisory: no step ran, no branch was pushe
 
 ## A retry did not start
 
-Dev & Com use the offered **Retry** box or `/bwv retry [name]`. As Project Leader, you can also open a failed `bwv/<workflow>` or `bwv/<workflow>/<group>` check run and select **Re-run**. The workflow check retries every group the tracker still offers; the group check targets only that group.
+Dev & Com use the offered **Retry** box or `/bwv retry [name]`. Anyone with write access can also open a failed `bwv/<workflow>` or `bwv/<workflow>/<group>` check run and select **Re-run**. The workflow check retries every group the tracker still offers; the group check targets only that group.
 
 ![The Re-run action on a failed source-group check](/img/screenshots/retry-check-rerun.png)
 

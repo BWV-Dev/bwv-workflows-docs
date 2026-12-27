@@ -24,6 +24,8 @@ Check these causes in order:
 
 Open the `bwv/config` check and read the validation message. For an open pull request, fix `.bwv/workflows.yml` or the referenced recipe on the base branch; changing only the pull request head does not change the trusted configuration. For a push or manual run, fix the selected branch. A merged-close run reports an unreadable configuration in its merge-skipped comment instead of creating `bwv/config`.
 
+While the job still has attempts left, `bwv/config` stays in progress as **Waiting for a retry**; it fails only on the last attempt. When a later run loads the configuration, it turns green as **Config loads**, or a new green check is added if the commit already showed red. For a push, `bwv/config` appears only on a branch that matches an `on.push.branches` pattern in the file, or on the default branch when no pattern can be read. A manual run always gets it.
+
 When a remote recipe is not found, the message shows the path BWV Workflows
 tried in the source repository. For example, a missing
 `BWV-Dev/bwv-workflows-recipes/translation/missing@translation/v1` reference
@@ -83,15 +85,17 @@ request table is a ledger: joined commands share one job row, the current run
 appears above folded earlier pass histories, and closed or merged batches are
 folded below the current pass.
 
-| State                          | Meaning                                                         |
-| ------------------------------ | --------------------------------------------------------------- |
-| `queued`, `held`, or `running` | The request is active or waiting for its execution lane.        |
-| `waiting for quota`            | The request will retry at the timestamp shown in the same cell. |
-| `finished`                     | The request completed; read its current or folded pass table.   |
-| `failed`                       | The request failed; open its check run for the failed step.     |
-| `not run`                      | The request ended before workflow work started.                 |
-| `superseded`                   | Newer branch work replaced the queued result.                   |
-| `ended; see the check run …`   | The hub cannot safely infer whether the ending was a failure.   |
+| State                          | Meaning                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `queued`, `held`, or `running` | The request is active or waiting for its execution lane.                                                            |
+| `waiting for quota`            | The request will retry at the timestamp shown in the same cell.                                                     |
+| `waiting for a retry`          | A temporary problem stopped the attempt; it retries at the time shown.                                              |
+| `waiting for funding`          | The Claude budget or billing stopped the run. There is no automatic retry; use **Retry** after funding is restored. |
+| `finished`                     | The request completed; read its current or folded pass table.                                                       |
+| `failed`                       | The request failed; open its check run for the failed step.                                                         |
+| `not run`                      | The request ended before workflow work started.                                                                     |
+| `superseded`                   | Newer branch work replaced the queued result.                                                                       |
+| `ended; see the check run …`   | The hub cannot safely infer whether the ending was a failure.                                                       |
 
 When quota is exhausted, read the retry timestamp in the State column and wait
 for that automatic retry. A message that open batches were omitted is a display
@@ -99,9 +103,9 @@ limit only; all pending batches are still loaded. Near GitHub's comment-size
 limit, older requests and pass text may also be folded or omitted while the
 newest current pass remains.
 
-After an upgrade, BWV Workflows adopts one matching legacy hub and archives
-duplicate legacy comments. If an archive notice is temporarily missing, the
-next hub update retries that archive sweep. In the small race where a final
+A hub whose hidden state BWV Workflows cannot read is replaced by a new hub on
+the next request; its earlier history is not kept. Hubs written by older
+versions are ignored, and a new hub is created. In the small race where a final
 worker update arrives before the hub comment exists, the `bwv/<workflow>` check
 run is authoritative.
 
