@@ -30,6 +30,8 @@ Both show the same step table. Use the check run when you need the output from a
 
 The status comment in the **Conversation** tab is another view of the same workflow. The bot edits that comment as the run progresses instead of posting a new progress comment for every step.
 
+A workflow that groups documents after a merge has no status comment; its [translation tracker](/pull-requests/translation-tracker) replaces it. On the merged source pull request, the Checks tab shows one `bwv/<workflow>` check that sums up every group. Each group's own `bwv/<workflow>/<group>` check, with its step table, is on the merge commit: open it from the link in the tracker. Each output pull request also has a `bwv/<workflow>/<group>` check of its own.
+
 ### 2. Read the state
 
 | What you see                                                      | Meaning                                                                               | What to do                                                             |
@@ -41,6 +43,7 @@ The status comment in the **Conversation** tab is another view of the same workf
 | **Waiting for quota · Retrying automatically around HH:MM UTC**   | The bot stopped because the Claude quota was used up and will try again at that time. | Wait. Do not tick **Retry**.                                           |
 | ⏸️ **Stopped: Claude quota used up · retrying around HH:MM UTC**  | A manual-run pass stopped for the same reason. Completed batches remain available.    | Wait. The bot continues by itself.                                     |
 | **Waiting for a retry · Retrying automatically around HH:MM UTC** | A temporary problem stopped the attempt and another attempt is planned.               | Wait for the stated time.                                              |
+| **Queued**                                                        | A retry you asked for waits for the run it names. It offers no Re-run.                | Wait. Asking again updates the same check.                             |
 
 <GitHubComment sample="status-running" author="BWV Workflows" />
 
@@ -59,6 +62,10 @@ The status comment in the **Conversation** tab is another view of the same workf
 4. Start with the last lines shown. They are the end of the output, not necessarily the complete output.
 
 A passed check shows the completed table and, when one was created, a link to the output pull request.
+
+A workflow that uses a recipe also has a folded **Expanded workflow and recipe sources** section. It shows the expanded workflow and each recipe with the commit it was read at. A **Warnings** list there, for example a `path` input that matches no file, does not fail the run.
+
+The grouped `bwv/<workflow>` check shows **Running: N of M group(s) done** while groups run. It passes when every group published, had nothing to publish, or was already on the base. It fails with **N of M group(s) did not publish** when a group failed, is blocked, or needs mapping.
 
 ### 4. Follow the run-again hint
 
@@ -84,7 +91,7 @@ Use the latest `bwv/…` check on the current commit. An older check describes a
 :::
 
 :::note Why is there no Retry checkbox?
-The bot does not offer the box while work is running, while an automatic retry is pending, after success, or when **Recreate** is the correct action. A push-triggered run also has no pull request comment to hold a box.
+The bot does not offer the box while work is running, while an automatic retry is pending, after success, or when **Recreate** is the correct action. A push-triggered run also has no pull request comment to hold a box. A pull request closed without merging gets neither the box nor the run-again hint.
 :::
 
 :::note Why is there a second comment from BWV Workflows?
@@ -96,5 +103,5 @@ Some repositories show the result only as a check run. Open the latest `bwv/<wor
 :::
 
 :::caution The output is only the end
-The collapsed block contains the final part of the failed step's output. If it does not explain the failure, ask the BWV Workflows maintainers to investigate.
+The collapsed block holds at most the last 50 lines or 16 KiB of the failed step's output. Known secret patterns are removed first, but do not print secrets from a step. If the block does not explain the failure, ask the BWV Workflows maintainers to investigate.
 :::

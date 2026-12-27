@@ -43,15 +43,19 @@ Do not approve a source pull request only because the preview looks complete. Th
 
 ### 3. Read the outcome icon
 
-| What you see                             | Meaning                                                                  | Next action                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| A pull request link such as `#8`         | Published successfully.                                                  | Review that output pull request.                          |
-| ❌ **failed**                            | The named step failed.                                                   | Open **details**, fix the cause, then retry the group.    |
-| ✅ **already on** the base branch        | All expected outputs were added or updated there after the source merge. | Nothing to publish or retry.                              |
-| ⏸️ **outputs partly on** the base branch | Only some expected outputs were updated there.                           | Resolve the listed files on the base branch, then retry.  |
-| ⚠️ **needs mapping**                     | The bot cannot choose which source pull request owns a source change.    | Add the command shown by the tracker.                     |
-| `#8 (closed)`                            | The output pull request was closed without a merge.                      | Recreate it only if you want a fresh output pull request. |
-| 🔄 **running**                           | That group is running now.                                               | Wait.                                                     |
+| What you see                             | Meaning                                                                            | Next action                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| A pull request link such as `#8`         | Published successfully.                                                            | Review that output pull request.                          |
+| ❌ **failed at** `step`                  | That step failed.                                                                  | Open **details**, fix the cause, then retry the group.    |
+| ❌ **failed:** _reason_                  | The group stopped outside a step, for example on its output branch.                | Read the reason, fix the cause, then retry the group.     |
+| ✅ **nothing to publish**                | The run passed and the outputs were already up to date.                            | Nothing to do.                                            |
+| ⏸️ _reason_                              | The group did not run, for example because another pull request holds its outputs. | Follow the reason, then retry.                            |
+| ✅ **already on** the base branch        | All expected outputs were added or updated there after the source merge.           | Nothing to publish or retry.                              |
+| ⏸️ **outputs partly on** the base branch | Only some expected outputs were updated there.                                     | Resolve the listed files on the base branch, then retry.  |
+| ⚠️ **needs mapping**                     | The bot cannot choose which source pull request owns a source change.              | Add the command shown by the tracker.                     |
+| `#8 (closed)`                            | The output pull request was closed without a merge.                                | Recreate it only if you want a fresh output pull request. |
+| 🔄 **running**                           | That group is running now.                                                         | Wait.                                                     |
+| ⏳ **queued** or —                       | That group has not run yet in this run.                                            | Wait.                                                     |
 
 <GitHubComment sample="translation-tracker-published" author="BWV Workflows" />
 
@@ -102,7 +106,7 @@ The bot already published that group. Review the linked output pull request. If 
 :::
 
 :::tip Where are the action boxes?
-Expand the **Actions** section below a finished tracker. It appears only when at least one group can be retried or recreated.
+Expand the **Actions** section below a finished tracker. It appears only when at least one group can be retried or recreated. **Retry** is offered for a group that failed, was held back, has outputs partly on the base branch, is waiting for funding, or has not run yet. A box typed into the comment by hand does nothing.
 :::
 
 :::note What if a tracker row is briefly out of date?

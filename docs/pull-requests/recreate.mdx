@@ -11,7 +11,7 @@ import GitHubComment from "@site/src/components/GitHubComment";
 
 ## When you see this
 
-Use **Recreate** when an output pull request was closed without merging and you want the bot to open a fresh pull request. Closing an output pull request is treated as a deliberate decision, so a normal run or retry does not reopen it.
+Use **Recreate** when an output pull request was closed without merging and you want the bot to open a fresh pull request. Closing an output pull request is treated as a deliberate decision, so a normal run or retry does not reopen it. For the same reason, the `bwv/<workflow>` check stays green; the tracker's `#N (closed)` row and its Recreate box show what happened.
 
 <GitHubComment
   sample="translation-tracker-closed-output-pr"
@@ -27,7 +27,9 @@ Use **Recreate** when an output pull request was closed without merging and you 
 3. Tick **Recreate pull request `<group>`**.
 4. The bot unticks the box and shows that it accepted the request. Wait for the tracker to show **running**.
 
-For a workflow without groups, use the **Recreate pull request** box in its status comment.
+When an output pull request is closed during a run, its row shows `#N (closed)` at once, but the Recreate box appears only when the run ends.
+
+For a workflow without groups, use the **Recreate pull request** box in its status comment. Such a workflow still runs its steps after its own output pull request was closed; only the push and the new pull request are held, also for retries. A push-triggered workflow has no comment to tick: its check says **Reopen it to have a later run update it.**
 
 <GitHubComment
   sample="status-held-by-closed-output-pr"
@@ -44,7 +46,11 @@ On the source or sync pull request, comment:
 /bwv recreate source-pr-7
 ```
 
-Replace `source-pr-7` with the group or workflow name shown in the tracker or status comment. The command checks the pull request's current state, so it can work even before a recently closed row has refreshed.
+Replace `source-pr-7` with the group or workflow name shown in the tracker or status comment. A grouped workflow's name recreates every closed group of that workflow, and the bot names the groups it skipped because their pull requests are open or merged. The command checks the pull request's current state, so it can work even before a recently closed row has refreshed.
+
+### Option 3: Select Recreate PR
+
+Each output pull request has a `bwv/<workflow>/<group>` check titled **Published as #N**. When that pull request is closed without merging, the check offers **Recreate PR**. The answer appears on the request line under the tracker's **Sync pull request** line, not as a new comment. The check stays on the commit BWV Workflows pushed: after someone else pushes to the branch, use the tracker box or the command instead.
 
 ### Recreate one manual loop batch
 
@@ -64,7 +70,9 @@ The bot runs that work again and opens a new pull request from the same output b
 
 For a manual loop batch, the next plan stops loading the numbered closed batch and recomputes the work from Git. The replacement may contain a different set of documents if repository state changed. Its pull request body records which old batch it supersedes so later runs do not load the old one again.
 
-If the same work is already running, wait. The tracker updates when the recreate starts.
+If the same work is already running, wait. The tracker updates when the recreate starts. If the group you asked for is the one running now, the bot answers **Not queued**: ask again after it finishes if its pull request is still closed.
+
+A recreate that cannot run keeps the `#N (closed)` row and its Recreate box, with a note: **Not recreated** when it was refused before any step ran, or **Recreate failed** when it ran and failed. Fix the cause, then use the same box or command.
 
 :::caution Someone pushed to the output branch
 The bot does not overwrite commits it does not recognize as its own. If the check says the output branch cannot be replaced, preserve any needed changes, then ask the repository's Project Leader to delete the branch or change the configured output branch name. Run **Recreate** again afterwards.
