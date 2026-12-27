@@ -26,7 +26,7 @@ on:
     ignorePaths: ["docs/specs/archive/**"]
 ```
 
-Every configured filter must pass. `base` is required. `head`, `paths`, and `ignorePaths` are optional glob lists. The workflow is skipped when every otherwise matching file is ignored.
+Every configured filter must pass. `base` is required. `head`, `paths`, and `ignorePaths` are optional glob lists. The workflow is skipped when every otherwise matching file is ignored. In these globs, `*` and `**` also match names that start with a dot, so `docs/**` includes `docs/.drafts/a.md`.
 
 Use a merged-close trigger for work that starts only after a pull request lands:
 
@@ -54,6 +54,14 @@ on:
 ```
 
 `branches` is required. The pushed commit supplies both the workflow configuration and the worktree content.
+
+:::warning Only list protected branches
+Anyone who can push to a listed branch controls the workflow that runs there, with write access to the repository. List only branches that are protected and whose writers you trust. The same applies to `on.manual.branches`. BWV Workflows does not check branch protection for you.
+:::
+
+A push run starts about 30 seconds after the push. More pushes to the branch in that time join the same run, which works on the last pushed commit. If you push while the branch's run is still working, BWV Workflows keeps one follow-up run for the newest push. The running job keeps the commit it started with.
+
+A push run reports through its check run. When it publishes onto a branch whose open pull request someone else opened, it pushes its commits, leaves that pull request's title, description, and labels unchanged, and shows its status comment on that pull request.
 
 :::caution Push path filters can be incomplete
 GitHub limits the commit list included in a push payload. When BWV Workflows cannot know the complete changed-file list, it runs the workflow instead of risking a missed change. Make the steps confirm whether work is required.
@@ -127,7 +135,7 @@ The request table records the command, requester, state, and check run. A loop w
 
 <GitHubComment markdown={manualRunHub} author="BWV Workflows" />
 
-At pass boundaries and when the run finishes, the hub refreshes the state of published batches. Open batches appear under **Resumed after**. Closed and merged batches are loaded into folded history. A finished hub folds eligible Retry and Recreate boxes under **Actions**.
+At pass boundaries and when the run finishes, the hub refreshes the state of published batches. Closing or reopening a batch pull request later also updates its row. Open batches appear under **Resumed after**. Closed and merged batches are loaded into folded history. A finished hub folds eligible Retry and Recreate boxes under **Actions**.
 
 Use `/bwv recreate #N` or a Recreate box for a closed unmerged loop batch. The replacement is recorded against that batch, and the old row becomes `#N (closed; replaced by #M)` instead of being offered again. See [Many pull requests from one run](./many-pull-requests#recreate-one-closed-batch).
 
