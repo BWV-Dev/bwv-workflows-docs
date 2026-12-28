@@ -64,9 +64,9 @@ workflows:
         title: "docs: update ${{ steps.plan.output.batchId }}"
 ```
 
-`while` is evaluated after a completed pass. A truthy result starts another pass in the same worktree; a false result finishes after the current batch is published.
+`while` is evaluated after a completed pass. A truthy result starts another pass in the same worktree; a false result finishes after the current batch is published. If the branch moved during the pass, one more pass runs even when `while` is false. Between passes, BWV Workflows merges new commits of the branch into the worktree; if they do not merge cleanly, the run continues from the commit it started with.
 
-`maxIterations` defaults to `20` and cannot exceed `100`. The engine also stops after two consecutive passes publish no changes. Both limits prevent a broken planner from running forever.
+`maxIterations` defaults to `20` and cannot exceed `100`. The engine also stops after two consecutive passes publish no changes. Both limits also bound the extra passes for a moving branch, and prevent a broken planner from running forever.
 
 Make the output branch vary with stable batch content. Reusing a branch during one run is refused because the later pass would replace an earlier batch pull request.
 
@@ -100,6 +100,10 @@ Before a new run plans work, it loads batches that the same workflow already pub
 - Merged batches are already present on the base branch.
 - With `closed: skip`, closed unmerged batches are loaded and treated as completed until someone requests a replacement.
 - With `closed: redo`, closed unmerged batches are not loaded, so the planner may select that work again automatically.
+
+A pass cannot change a file that a loaded open batch already changes, even on another branch. That pass is not published, its error names the batch (`loaded open batch #N already owns that path`), and the loop stops. A planner that rewrites one shared manifest or cache file in every pass therefore fails while such a batch is open; merge or close it first.
+
+A loaded batch can contain a reviewer's commits. Changes under `.claude/`, `.bwv/`, and `.github/` are never loaded from a batch, and toolkit scripts run from their trusted commit, but a plain `shell: ./script.sh` step runs the working-tree file, which may be the reviewer's version. Use toolkit scripts for executable helpers.
 
 The manual hub shows open loaded batches in **Resumed after**. It folds closed and merged loaded batches below the current pass table.
 

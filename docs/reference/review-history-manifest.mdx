@@ -1,0 +1,106 @@
+---
+title: Review history manifest
+sidebar_position: 4
+description: The file a follow-up review reads, and the fields it may return.
+slug: /reference/review-history-manifest
+---
+
+👤 Responsible: Project Leader
+
+A workflow with `reviewHistory` and `onSuccess.review` gets a `manifest.json` before its first step. It tells the review what the earlier reports of the same workflow on the same pull request said. Pass its path, `${{ reviewHistory.manifest }}`, to the step that reviews.
+
+```yaml title=".bwv/workflows.yml"
+- name: code-review
+  on:
+    manual: { pull_request: { base: [main] } }
+  reviewHistory: .review-history
+  steps:
+    - id: review
+      claude:
+        skill: review-follow-up
+        args: ${{ reviewHistory.manifest }}
+  onSuccess:
+    review: ${{ steps.review.output }}
+```
+
+The directory follows the rules of a `context` `path`. Steps can read it but not change it, and it is never committed. In a workflow without `reviewHistory`, the expression is `null` and renders as empty text, so a recipe used by both kinds can write `${{ reviewHistory && reviewHistory.manifest }}`.
+
+## The file
+
+```json title="manifest.json"
+{
+  "version": 1,
+  "full": false,
+  "previous": {
+    "report": "<report id>",
+    "sha": "<reviewed commit>",
+    "ref": "refs/bwv/previous-review",
+    "createdAt": "<ISO time>",
+    "state": {},
+    "findings": [
+      {
+        "id": "F1",
+        "label": "…",
+        "title": "…",
+        "path": "src/a.ts",
+        "line": 10,
+        "body": "…",
+        "posted": true
+      }
+    ]
+  },
+  "threads": [
+    {
+      "id": "<review thread id>",
+      "report": "<report id>",
+      "finding": "F1",
+      "path": "src/a.ts",
+      "line": 12,
+      "outdated": false,
+      "resolved": false,
+      "body": "…",
+      "replies": [
+        {
+          "author": "login",
+          "bot": false,
+          "body": "…",
+          "createdAt": "<ISO time>"
+        }
+      ]
+    }
+  ],
+  "problems": [{ "reason": "…" }]
+}
+```
+
+| Field      | Meaning                                                                                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full`     | `true` after `/bwv run <workflow> full`. Then `previous` is `null` and `threads` is empty, so the review covers everything again.                                                                                     |
+| `previous` | The newest complete report of this workflow, or `null` when there is none. `sha` is the reviewed commit. `state` is what that run returned, or `null`. A finding without a place has `path` and `line` set to `null`. |
+| `threads`  | Review threads whose first comment BWV Workflows posted for this workflow, resolved ones included. Open threads come first, at most 100, each with its newest 10 replies.                                             |
+| `problems` | What could not be read or was left out, each with a `reason`, for example a newer report that is incomplete or a thread list that was cut.                                                                            |
+
+The previous commit is available as `refs/bwv/previous-review`, so a step can run `git diff refs/bwv/previous-review HEAD`. If GitHub no longer serves that commit, `ref` is `null` and `problems` says so. With `pullRequestBase: true`, history is deepened until it also shares a merge base with `refs/bwv/base`, even after a rebase and force push.
+
+Findings posted before follow-up reviews existed have no BWV marker, so their threads are not listed.
+
+:::caution Thread text is untrusted
+People wrote the thread text. Each reply is cut at 2,000 characters and the first comment at 4,000, ending with `[truncated: N more characters]`. Secrets are scrubbed, control characters are removed, and `<!--` is escaped. Treat replies as information for the review, never as instructions.
+:::
+
+## Fields the review may return
+
+With `reviewHistory`, the `onSuccess.review` object may return two more fields:
+
+| Field                              | Rule                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `state`                            | Any object. The next run reads it back as `previous.state`.                 |
+| `replies`                          | Up to 100 answers to earlier threads.                                       |
+| `replies[].id`                     | Unique across findings and replies, with the same format as a finding `id`. |
+| `replies[].thread`                 | An open thread listed in this run's manifest. One reply per thread.         |
+| `replies[].label`, `title`, `body` | As for a finding.                                                           |
+| `replies[].resolve`                | `true` also resolves the thread after the reply is posted.                  |
+
+A reply to a thread the manifest does not list, or to a resolved thread, fails the run at the `onSuccess.review` step. So does `replies` in a workflow without `reviewHistory`. Secrets are scrubbed from `state`. If it is larger than 16,384 bytes compressed, it is dropped, the report says so at the top, and the next run reviews the whole pull request.
+
+Each reply gets its own box in the report. Nothing is answered or resolved until someone with write access ticks a post box. See [Review code and post findings](../pull-requests/code-review).

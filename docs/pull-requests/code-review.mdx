@@ -77,7 +77,7 @@ Wait until your ticks are saved before you tick a post box. A long report contin
 BWV Workflows posts the findings as one pull request review:
 
 - A finding on a changed line becomes a comment on that line. Any other finding goes into the review text with its file and line.
-- If someone pushed after the review, each finding follows its line to the latest commit. When that line has changed, the finding goes into the review text with a note.
+- If someone pushed after the review, each finding follows its line to the latest commit. When that line has changed, the finding goes into the review text with a note. The same happens when the file is gone, is larger than about one million characters, or the post would need to read more than 50 files.
 - The review neither approves the pull request nor requests changes.
 - Each posted finding loses its checkbox and links to the review. You can post the remaining findings later.
 
@@ -105,13 +105,13 @@ When the Project Leader enabled follow-up reviews, the new report covers only wh
 | `disputed`     | The explanation does not solve the problem, with a reason.  | Reply             |
 | `not checked`  | The review could not reach a conclusion. Check it yourself. | None              |
 
-Each proposed reply has its own checkbox, marked **(reply)** or **(reply and resolve)**. Tick the ones you agree with, then use the same post boxes as for findings. The bot never replies or resolves a thread by itself. It leaves a thread open when someone replied after the review ran.
+Each proposed reply has its own checkbox, marked **(reply)** or **(reply and resolve)**. Tick the ones you agree with, then use the same post boxes as for findings. The bot never replies or resolves a thread by itself. It leaves a thread open when someone replied after the review ran. A thread resolved or deleted since the review ran is skipped with a note, and the other replies are still written.
 
 A conclusion such as `disputed (review 5)` was made by that review and kept, because neither the code nor the comments in the thread changed since. **reply posted** means the proposed reply is already in the thread.
 
 Findings without a thread are followed too, until they are fixed. A finding that nobody posted keeps its checkbox. A finding that was posted in the review text is listed under **Earlier findings without a thread**.
 
-When a new report is posted, BWV Workflows hides the older reports of the same workflow as outdated. Nothing is deleted: select **Show comment** on GitHub to open one. Use the newest report, because it already carries every finding that is still open.
+When a new report is posted, BWV Workflows hides the older reports of the same workflow as outdated. Nothing is deleted: select **Show comment** on GitHub to open one. Use the newest report, because it already carries every finding that is still open. A hidden report is not changed: its boxes still work, and a post already asked for still finishes.
 
 To review the whole pull request again and ignore the earlier reports, comment:
 

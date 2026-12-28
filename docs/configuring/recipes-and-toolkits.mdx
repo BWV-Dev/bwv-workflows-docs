@@ -44,10 +44,30 @@ workflows:
           source: docs/specs
 ```
 
-A workflow recipe is used from the `workflows` list. A step recipe is used
-inside `steps`, as above. Inside a recipe, use `./check` to reference the
-sibling file `check.yml`. Local recipe paths must stay inside
-`.bwv/recipes/`.
+A workflow recipe is used from the `workflows` list with only `name`, `uses`,
+and `with`; the recipe sets its own triggers and steps. Each workflow it emits
+is named `<name>/<recipe workflow name>`, so its check is
+`bwv/<name>/<recipe workflow name>`. When you move an inline workflow into a
+recipe, update any branch rule that requires the old check name.
+
+A step recipe is used inside `steps`, as above. When the `uses` step has an
+`id`, each emitted step id becomes `<id>_<child id>`; read a nested step's
+output as `steps.<id>_<child id>`. A caller's `if` applies to every emitted
+step, together with the step's own `if`. Recipes may call other recipes up to
+three levels deep, and inputs are not inherited: pass every value a nested
+recipe needs through `with`.
+
+Inside a recipe, use `./check` to reference the sibling file `check.yml`. Only
+`.yml` files are read. Local recipe paths must stay inside `.bwv/recipes/`.
+
+`$[[ … ]]` is filled in while the recipe expands and may read only `inputs.*`,
+`locals.*`, and `toolkit.*`. A value that is one whole `$[[ … ]]` keeps its
+type, such as a list. `${{ … }}` is left as it is and evaluated when the
+workflow runs.
+
+A `path` or `glob` input that matches no file at the trusted commit adds a
+**Warnings** list to the check run and the status comment. The run still
+continues, because a first run may not have created the directory yet.
 
 Commit the recipe before testing. BWV Workflows reads it from the same trusted
 commit as `.bwv/workflows.yml`.
@@ -93,7 +113,10 @@ BWV-Dev/bwv-workflows-recipes/common/command-fanout@common/v1
 The remote syntax is `<owner>/<repo>/<family>/<name>@<ref>`. BWV Workflows
 reads that reference from `recipes/<family>/<name>.yml` in the source
 repository at `<ref>`. A repository that authors or hosts shared recipes must
-therefore keep them under its `recipes/` directory.
+therefore keep them under its `recipes/` directory. Inside a shared recipe,
+`./other` names a sibling in the same repository and commit, and
+`./.bwv/recipes/…` is refused, so a shared recipe cannot read your project's
+recipes.
 
 A recipe may also be named by its full file path, ending in `.yml`. The
 security review recipe is one:
@@ -127,6 +150,10 @@ SHA instead.
 
 The repository-wide `v1` tag no longer moves.
 
+A ref is looked up as a tag first, then as a branch. A 40-character commit SHA
+must be in the history of the recipe repository's default branch. Refs that
+start with `pull/`, `refs/`, or `gh-readonly-queue/` are refused.
+
 The target repository may belong to another organization. BWV Workflows can
 still read an allowlisted shared recipe when the App is installed on both the
 target repository's organization and the recipe source's organization, with
@@ -153,13 +180,18 @@ recipes can also provide a default toolkit.
 Use the default when it meets the project. To override it, pass the complete
 toolkit in `with`; an override replaces the whole set rather than merging one
 key at a time. Every named skill, command, and script must exist at the trusted
-commit.
+commit. Entries passed in `with` come from your repository: an override uses
+project skills, commands, and scripts, and loads nothing from the recipe
+repository.
 
 Toolkit script paths run from the recipe that declares them, not from the pull
 request's working tree. Inside a local script, load a helper relative to the
 script itself, for example
 `. "$(dirname "$0")/lib.sh"`. A path relative to the current working directory
-would read the checked-out branch instead.
+would read the checked-out branch instead. The same is true of a
+`shell: ./scripts/check.sh` written directly in a step: only toolkit script
+entries run the trusted copy, so a plain path runs the pull request's version
+of the file.
 
 :::warning Remote skills and commands have stricter boundaries
 A remote skill's `SKILL.md` frontmatter may set only `name`, `description`,

@@ -44,11 +44,11 @@ Choose how the run picks the commit to read:
 | [`path` and `ref`](#path-and-ref) | The latest commit of a branch or tag when the run starts | You want the simplest setup, without a submodule. Start with this. |
 | [`submodule`](#submodule)         | The commit recorded in the pull request                  | Every pull request must record the exact version it was built for. |
 
-List each directory the step actually reads in `require`. Every listed path must contain a regular file after unpacking, or the run fails before the step starts.
+List each directory the step actually reads in `require`. Every listed path must contain a regular file after unpacking, or the run fails before the step starts. A directory with no file at all also fails the run, even without `require`.
 
 #### Path and ref
 
-`path` is the directory to unpack into. It must not exist in your repository. `ref` is a branch, a tag, or a full commit SHA of the second repository:
+`path` is the directory to unpack into. It must not exist in your repository, and it must not use `.bwv`, `.claude`, `.git`, `.github`, or `.gitmodules`. `ref` is a branch, a tag, or a full commit SHA of the second repository. It is resolved to one commit when the run starts, and every step reads that commit. A tag is tried before a branch, and a full SHA must be in the history of the default branch:
 
 ```yaml title=".bwv/workflows.yml"
 version: 1
@@ -75,7 +75,7 @@ workflows:
           allowedTools: [Read, "Bash(git diff:*)"]
 ```
 
-A branch can move after the author wrote the code. Show `${{ context['.specs'].sha }}` in the result so that readers know which version was used.
+A branch can move after the author wrote the code. Show `${{ context['.specs'].sha }}` in the result so that readers know which version was used. `context['<path>']` also has `path`, `repo`, `ref`, and `pinned`, which is `true` when the pin line chose the commit.
 
 `pinFromPullRequest` is optional. It lets an author read an older commit by adding one line with your label to the pull request description:
 
@@ -83,7 +83,7 @@ A branch can move after the author wrote the code. Show `${{ context['.specs'].s
 Spec-Ref: 3f1c0a9e5b7d2c4e6f8a0b1c2d3e4f5a6b7c8d9e
 ```
 
-The value must be a full 40-character commit SHA in the history of `ref`. Any other value stops the run.
+The value must be a full 40-character commit SHA in the history of `ref`. Any other value, or two lines naming different commits, stops the run. Lines inside code fences or HTML comments are ignored, and an empty value pins nothing, so a pull request template can show the label. Push and manual branch runs always read the latest commit of `ref`.
 
 `changesFromPullRequest` is also optional. It lets an author name the pull requests and commits of the second repository that a change is based on, with a label of your choice:
 
@@ -99,7 +99,13 @@ context:
 Spec-Change: #123, a1b2c3d
 ```
 
-BWV Workflows writes each file before and after every named change below `.specs.changes`, and lists them in `${{ context['.specs'].changes.manifest }}`. A pull request must target `ref`, and a commit must be in its history. A wrong value does not stop the run; the manifest lists it under `problems` with the reason.
+Separate values with commas or spaces; several lines are merged. Each value is `#<number>`, a pull request URL, a commit SHA of 7 to 40 hex digits, or a commit URL of `repo`. A bare number is read as a SHA, not as a pull request.
+
+BWV Workflows writes each file before and after every named change to `.specs.changes/<n>/before/` and `.specs.changes/<n>/after/`, where `<n>` counts the changes from 1. `${{ context['.specs'].changes.manifest }}` is the path of the `manifest.json` that lists them, with each file's `status`: `added`, `modified`, `removed`, or `renamed`.
+
+A commit is compared with its first parent. A pull request must target `ref` and come from a branch of `repo`; a pull request closed without merging is refused. An open one is compared from where it branched off, and a merged one shows exactly what it brought in. A commit must be in the history of the commit that was read. A wrong value does not stop the run; the manifest lists it under `problems` with the reason.
+
+At most 20 values, 100 files per change, 200 files in all, 1 MiB per file, and 16 MiB in total are written. A file past a limit, a symlink, or a submodule is listed with a `skipped` reason instead.
 
 #### Submodule
 
@@ -131,3 +137,5 @@ Read the second repository below the configured `path` or `submodule`. In the fi
 Treat the unpacked files as input. They are never included in an output pull request. Write generated results elsewhere in `acme/web-app` when the workflow must publish them.
 
 If fetching fails, confirm the repository name, the `ref` or the recorded commit, and the `require` paths. Then ask the BWV Workflows maintainers to check access; do not add credentials or submodule commands to the workflow.
+
+For a `path` entry, a missing repository, ref, or access, a refused pin line, and a failed directory check end the job at once, without automatic retries. Fix the cause, then use `/bwv retry`. A GitHub outage, a timeout, or a rate limit is retried automatically.

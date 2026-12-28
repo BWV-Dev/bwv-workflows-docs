@@ -32,6 +32,8 @@ Two uncommon messages need a person to act:
 3. Wait for the bot's answer and the new `bwv/…` check runs.
 4. If the same skip reason appears again, ask the BWV Workflows maintainers to investigate. Do not close and reopen the pull request.
 
+If the comment quotes a configuration error, the base branch's configuration or a recipe could not be read before the merge, for example because a recipe tag does not exist yet. Fix it on the base branch or publish the missing tag, then comment `/bwv retry`. A retry reads the recipe refs again, so the workflows it runs can change.
+
 ### If a group needs mapping
 
 <GitHubComment

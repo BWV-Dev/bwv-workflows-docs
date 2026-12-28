@@ -24,6 +24,8 @@ A manual loop hub can also offer Retry after its last completed pass records a t
 3. Tick the **Retry** box for the failed workflow or group.
 4. The bot unticks the box and shows that it accepted the request. Wait for the line to change to **running**.
 
+If the bot does not take the request, it still unticks the box and writes the reason below it, starting with ⚠️ **Not queued**. In a tracker, it opens **Actions** so you can read it. The **Retry** box in a status comment works only while that workflow's latest run still shows as failed.
+
 {/* TODO(screenshot): A BWV Workflows tracker Actions section expanded while a user ticks `Retry source-pr-7`, with repository name, avatars, and pull request number blurred */}
 
 <GitHubComment sample="status-failed-with-retry" author="BWV Workflows" />
@@ -42,7 +44,7 @@ This requests everything currently eligible to retry.
 /bwv retry translate-docs
 ```
 
-This requests one workflow. Replace `translate-docs` with the exact workflow or group name shown by the check or tracker.
+This requests one workflow. Replace `translate-docs` with the exact workflow or group name shown by the check or tracker. On an open pull request, any workflow whose `bwv/<workflow>` check finished on the current commit can be named, passed or failed.
 
 The bot adds a 👍 reaction after it has accepted the command, then answers with its result in a comment.
 
@@ -50,9 +52,15 @@ The bot adds a 👍 reaction after it has accepted the command, then answers wit
 
 See the [/bwv command reference](/reference/commands) for the complete generated list.
 
+### Option 3: Select Re-run
+
+Anyone with write access can open a failed `bwv/…` check and select **Re-run**. The answer appears on the request line of the tracker or status comment. **Re-run all checks** on the Checks tab is ignored.
+
 ### Read the bot's answer
 
-The bot first confirms that it accepted the request, then shows **running since …** when the work starts. If the same work is already running or already requested, do not comment again. Wait for the current result.
+The request line shows ⏳ **queued by …** when the bot accepts the request. It adds **after the run in progress finishes**, **after the work already waiting**, or **already covered by a run that is queued** when the request waits. It shows ▶️ **running since …** when the work starts and **requested by …** once the run is over. ⚠️ **Not retried** means the run before your request already settled that group, so nothing ran.
+
+If the same work is already running or already requested, do not comment again. Wait for the current result. If the workflow or group you named is the one running now, the bot answers **Nothing to retry yet**: retry it after it finishes, if it fails.
 
 If you make a typo or use an unknown `/bwv` command, the bot runs nothing and replies with the supported commands:
 
@@ -69,5 +77,5 @@ A group with an output pull request has already published. The bot refuses `/bwv
 :::
 
 :::note Why did my request not start immediately?
-Only one run of the same work proceeds at a time. Wait for the current run; the tracker updates when your request starts.
+Only one run of the same work proceeds at a time. A held request starts within about 30 seconds after the current run ends; the tracker updates when it starts.
 :::

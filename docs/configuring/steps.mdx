@@ -20,7 +20,7 @@ A `claude` step must set exactly one task source:
 | `skill`      | `.claude/skills/<name>/SKILL.md`.                        |
 | `command`    | `.claude/commands/<name>.md`, or a user-invocable skill. |
 
-Only `skill` and `command` accept `args`. A `skill` or `command` file must already exist on the trusted branch that supplies the workflow. A `promptFile` is different: it is read from the working tree, as described below.
+Only `skill` and `command` accept `args`. A `skill` or `command` file must already exist on the trusted branch that supplies the workflow. Before the model starts, BWV Workflows checks that the skill or command was loaded; if not, the step fails and lists the available names and close matches. A `promptFile` is different: it is read from the working tree, as described below.
 
 ```yaml title=".bwv/workflows.yml"
 - name: Update the generated index
@@ -173,5 +173,7 @@ Resolved `claude` and `shell` steps accept these common fields:
 | `maxParallel`     | Limits simultaneous items; defaults to `3` and cannot exceed `20`. |
 | `continueOnError` | Lets later steps run after this step fails.                        |
 | `timeoutMinutes`  | Sets the positive whole-minute timeout for the step.               |
+
+If a `continueOnError` step used up the Claude quota, the remaining steps and the publication still run, and then the job waits for the quota retry.
 
 Use the generated [workflow configuration reference](/reference/workflows-yml) for the complete field list and defaults.

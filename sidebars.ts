@@ -87,6 +87,7 @@ const sidebars: SidebarsConfig = {
         "reference/workflows-yml",
         "reference/recipe-v1",
         "reference/commands",
+        "reference/review-history-manifest",
       ],
     },
     "troubleshooting",
